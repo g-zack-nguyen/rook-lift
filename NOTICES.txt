@@ -1,0 +1,433 @@
+Rook Lift: notices
+==================
+
+Rook Lift is a chess training game. Beside it, this folder holds separate programs and data made
+by other people, each under its own licence. This file says what each part is, who made it, its
+licence and where its source code is. Everything else in the folder is Rook Lift's own (see the
+end of this file).
+
+
+1. The chess engine
+-------------------
+Files:
+  stockfish-19-lite-single.js  (28,360 bytes, sha256 2ecba87750dc4dbd47085c1975610980f0cedba87ebab2e47a91f43ba5c3404c)
+  stockfish-19-lite-single.wasm  (1,845,971 bytes, sha256 ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de)
+
+Stockfish.js 19.0.2, the Stockfish 19 chess engine built for web browsers (its lite,
+single-threaded build), unchanged. The browser build is by Nathan Rugg and Chess.com, LLC (its
+first lines: "Stockfish.js 19 (c) 2026, Chess.com, LLC"); Stockfish itself is by T. Romstad,
+M. Costalba, J. Kiiski, G. Linscott and other contributors (the AUTHORS file in its source code).
+
+Licence: the GNU General Public License, version 3 (GPL-3.0). Its text is COPYING.txt in this
+folder, the engine's own copy.
+
+NO WARRANTY: the engine is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 3, as published by the Free Software Foundation.
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See sections 15 and 16 of
+COPYING.txt.
+
+Source code: stockfish-source-19.0.2.zip in this folder, at no charge:
+  stockfish-source-19.0.2.zip  (1,552,874 bytes, sha256 a04a4f8790a5c46f09900f42c4b5a87da90875b699c14869ebabc653cf8e2fba)
+It holds the release's own source archive, unchanged (release v19.0.2, commit
+6ab3d63f7fe06d609b113f1caff2eac039542843: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2),
+the neural network the engine has built in, and README.txt, which says how to build the two files.
+The project: https://github.com/nmrugg/stockfish.js ; Stockfish: https://github.com/official-stockfish/Stockfish
+
+How it runs: as a program of its own, in a background worker. The game only sends it plain-text
+chess commands (UCI, the language chess engines and chess programs share) and reads its answers.
+
+Inside the engine:
+- Its neural network, nn-61e7af4bb97d (in the .wasm file, and as its own file in the source zip),
+  is by Chris Bao (sscg13), under CC0 1.0 (public domain): "By uploading, you license your network
+  under a CC0 license." (the network upload rules of the Stockfish project)
+  Training data: "Stockfish uses neural networks trained on data provided by the Leela Chess Zero
+  project, which is made available under the Open Database License (ODbL)." (Stockfish's README)
+- Parts of the runtime of its compiler, Emscripten 6.0.9 (the MIT License, also offered under the
+  University of Illinois/NCSA Open Source License), and of the C library it brings, musl (the MIT
+  License). Their texts are at the end of this file.
+
+
+2. The human-move networks
+--------------------------
+Files:
+  maia-1100.pb.gz  (1,313,193 bytes, sha256 e1cf1cd0c96b8a4fa6a275f4b9fd54ed1ffebf9fe44641b9fceded310e9619c4), the network of the players rated about 1100
+  maia-1300.pb.gz  (1,244,431 bytes, sha256 36195f87bf4761834baa0bf87472b18509a7261a9d7d6f1a8443261369a733f2), the network of the players rated about 1300
+  maia-1500.pb.gz  (1,258,199 bytes, sha256 35ab6f20421d59e1df3b17c5a5016947af4c6761368ef84044a9a9c7619a9a00), the network of the players rated about 1500
+  maia-1900.pb.gz  (1,262,607 bytes, sha256 e2f565f42d7cd9f122557e6dc4eb84e5bbaedceda1d404dc485d3611c7c97a12), the network of the players rated about 1900
+
+Maia Chess: networks trained to play the moves people of each rating play, by Reid McIlroy-Young,
+Siddhartha Sen, Jon Kleinberg and Ashton Anderson (CSSLab, University of Toronto), from their
+paper "Aligning Superhuman AI with Human Behavior: Chess as a Model System" (KDD 2020). The files
+are unchanged, in the form the authors publish them (Leela Chess Zero's network format).
+
+Licence: GPL-3.0, the licence of the Maia Chess repository (COPYING.txt). NO WARRANTY, as for the
+engine above (sections 15 and 16 of COPYING.txt).
+
+Source: https://github.com/CSSLab/maia-chess (commit 749204cf5979ce7f8b0412e804a4ee7c83c49ff8, its folder maia_weights)
+
+
+3. The network runner
+---------------------
+File:
+  maia-worker.js  (46,859 bytes, sha256 613c6bddb847cbbadc69209f91c95e13e6bfa5b43eff0ef2e62b0677d8a0adb9)
+
+The small program that plays the human-move networks: a JavaScript translation, made for Rook
+Lift on 2026-12-13, of parts of Leela Chess Zero (lc0), Copyright (C) 2018-2019 The LCZero Authors.
+It is not the original lc0: its first lines say which parts it translates and that it was changed.
+
+Licence: GPL-3.0-or-later: the GNU General Public License, version 3 (COPYING.txt) or, at your
+option, any later version. NO WARRANTY, as for the engine above (sections 15 and 16 of
+COPYING.txt).
+
+Source code: maia-worker.js itself (a readable script is its own source code). The original lc0:
+https://github.com/LeelaChessZero/lc0 (commit 33195d50e90e78d1cf8e4e6587d9bf39d1a1a5d0)
+
+How it runs: as a program of its own, in a background worker. The game only sends it a position and
+gets back how likely each move is.
+
+
+4. The rules of chess: chess.js 1.4.0
+-------------------------------------
+Inside game.js. By Jeff Hlywa. Licence: the BSD 2-Clause License; its notice is kept in game.js
+and its text is below. Its code is unchanged; in game.js its comments other than that notice are
+left out, as for every script there. Source: https://github.com/jhlywa/chess.js
+
+
+5. The puzzles
+--------------
+puzzles.js holds 60,000 chess puzzles chosen from a public-domain puzzle database, under CC0 1.0
+(public domain: https://creativecommons.org/publicdomain/zero/1.0/).
+
+
+Everything else
+---------------
+Everything else in this folder is Rook Lift's own work (its code, words, coach texts, pieces,
+board, icons and sounds): all rights reserved, see LICENSE.txt.
+
+
+The licence of chess.js (BSD 2-Clause License)
+==============================================
+Copyright (c) 2025, Jeff Hlywa (jhlywa@gmail.com)
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+The licence of Emscripten 6.0.9 (its LICENSE file)
+==================================================
+Emscripten is available under 2 licenses, the MIT license and the
+University of Illinois/NCSA Open Source License.
+
+Both are permissive open source licenses, with little if any
+practical difference between them.
+
+The reason for offering both is that (1) the MIT license is
+well-known, while (2) the University of Illinois/NCSA Open Source
+License allows Emscripten's code to be integrated upstream into
+LLVM, which uses that license, should the opportunity arise.
+
+The full text of both licenses follows.
+
+==============================================================================
+
+Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+==============================================================================
+
+Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the
+"Software"), to deal with the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+    Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimers.
+
+    Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following disclaimers
+    in the documentation and/or other materials provided with the
+    distribution.
+
+    Neither the names of Mozilla,
+    nor the names of its contributors may be used to endorse
+    or promote products derived from this Software without specific prior
+    written permission. 
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR
+ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE SOFTWARE.
+
+==============================================================================
+
+This program uses portions of Node.js source code located in src/library_path.js,
+in accordance with the terms of the MIT license. Node's license follows:
+
+    """
+        Copyright Joyent, Inc. and other Node contributors. All rights reserved.
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to
+        deal in the Software without restriction, including without limitation the
+        rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+        sell copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in
+        all copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+        FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+        IN THE SOFTWARE.
+    """
+
+The musl libc project is bundled in this repo, and it has the MIT license, see
+system/lib/libc/musl/COPYRIGHT
+
+The third_party/ subdirectory contains code with other licenses. None of it is
+used by default, but certain options use it (e.g., the optional closure compiler
+flag will run closure compiler from third_party/).
+
+The licence of musl (its COPYRIGHT file, as Emscripten 6.0.9 brings it)
+=======================================================================
+musl as a whole is licensed under the following standard MIT license:
+
+----------------------------------------------------------------------
+Copyright © 2005-2020 Rich Felker, et al.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+----------------------------------------------------------------------
+
+Authors/contributors include:
+
+A. Wilcox
+Ada Worcester
+Alex Dowad
+Alex Suykov
+Alexander Monakov
+Andre McCurdy
+Andrew Kelley
+Anthony G. Basile
+Aric Belsito
+Arvid Picciani
+Bartosz Brachaczek
+Benjamin Peterson
+Bobby Bingham
+Boris Brezillon
+Brent Cook
+Chris Spiegel
+Clément Vasseur
+Daniel Micay
+Daniel Sabogal
+Daurnimator
+David Carlier
+David Edelsohn
+Denys Vlasenko
+Dmitry Ivanov
+Dmitry V. Levin
+Drew DeVault
+Emil Renner Berthing
+Fangrui Song
+Felix Fietkau
+Felix Janda
+Gianluca Anzolin
+Hauke Mehrtens
+He X
+Hiltjo Posthuma
+Isaac Dunham
+Jaydeep Patil
+Jens Gustedt
+Jeremy Huntwork
+Jo-Philipp Wich
+Joakim Sindholt
+John Spencer
+Julien Ramseier
+Justin Cormack
+Kaarle Ritvanen
+Khem Raj
+Kylie McClain
+Leah Neukirchen
+Luca Barbato
+Luka Perkov
+Lynn Ochs
+M Farkas-Dyck (Strake)
+Mahesh Bodapati
+Markus Wichmann
+Masanori Ogino
+Michael Clark
+Michael Forney
+Mikhail Kremnyov
+Natanael Copa
+Nicholas J. Kain
+orc
+Pascal Cuoq
+Patrick Oppenlander
+Petr Hosek
+Petr Skocik
+Pierre Carrier
+Reini Urban
+Rich Felker
+Richard Pennington
+Ryan Fairfax
+Samuel Holland
+Segev Finer
+Shiz
+sin
+Solar Designer
+Stefan Kristiansson
+Stefan O'Rear
+Szabolcs Nagy
+Timo Teräs
+Trutz Behn
+Will Dietz
+William Haddon
+William Pitcock
+
+Portions of this software are derived from third-party works licensed
+under terms compatible with the above MIT license:
+
+The TRE regular expression implementation (src/regex/reg* and
+src/regex/tre*) is Copyright © 2001-2008 Ville Laurikari and licensed
+under a 2-clause BSD license (license text in the source files). The
+included version has been heavily modified by Rich Felker in 2012, in
+the interests of size, simplicity, and namespace cleanliness.
+
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+
+The ARM memcpy code (src/string/arm/memcpy.S) is Copyright © 2008
+The Android Open Source Project and is licensed under a two-clause BSD
+license. It was taken from Bionic libc, used on Android.
+
+The AArch64 memcpy and memset code (src/string/aarch64/*) are
+Copyright © 1999-2019, Arm Limited.
+
+The implementation of DES for crypt (src/crypt/crypt_des.c) is
+Copyright © 1994 David Burren. It is licensed under a BSD license.
+
+The implementation of blowfish crypt (src/crypt/crypt_blowfish.c) was
+originally written by Solar Designer and placed into the public
+domain. The code also comes with a fallback permissive license for use
+in jurisdictions that may not recognize the public domain.
+
+The smoothsort implementation (src/stdlib/qsort.c) is Copyright © 2011
+Lynn Ochs and is licensed under an MIT-style license.
+
+The x86_64 port was written by Nicholas J. Kain and is licensed under
+the standard MIT terms.
+
+The mips and microblaze ports were originally written by Richard
+Pennington for use in the ellcc project. The original code was adapted
+by Rich Felker for build system and code conventions during upstream
+integration. It is licensed under the standard MIT terms.
+
+The mips64 port was contributed by Imagination Technologies and is
+licensed under the standard MIT terms.
+
+The powerpc port was also originally written by Richard Pennington,
+and later supplemented and integrated by John Spencer. It is licensed
+under the standard MIT terms.
+
+All other files which have no copyright comments are original works
+produced specifically for use as part of this library, written either
+by Rich Felker, the main author of the library, or by one or more
+contibutors listed above. Details on authorship of individual files
+can be found in the git version control history of the project. The
+omission of copyright and license comments in each file is in the
+interest of source tree size.
+
+In addition, permission is hereby granted for all public header files
+(include/* and arch/*/bits/*) and crt files intended to be linked into
+applications (crt/*, ldso/dlstart.c, and arch/*/crt_arch.h) to omit
+the copyright notice and permission notice otherwise required by the
+license, and to use these files without any requirement of
+attribution. These files include substantial contributions from:
+
+Bobby Bingham
+John Spencer
+Nicholas J. Kain
+Rich Felker
+Richard Pennington
+Stefan Kristiansson
+Szabolcs Nagy
+
+all of whom have explicitly granted such permission.
+
+This file previously contained text expressing a belief that most of
+the files covered by the above exception were sufficiently trivial not
+to be subject to copyright, resulting in confusion over whether it
+negated the permissions granted in the license. In the spirit of
+permissive licensing, and of not having licensing issues being an
+obstacle to adoption, that text has been removed.

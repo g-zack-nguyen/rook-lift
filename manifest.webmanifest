@@ -1,0 +1,37 @@
+{
+  "id": "/rook-lift/",
+  "name": "Rook Lift",
+  "short_name": "Rook Lift",
+  "description": "An original offline chess trainer for the browser: daily rated puzzles, computer opponents that play like people, a review of every game, and a coach that explains every move from the engine's analysis.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2E3A46",
+  "theme_color": "#2E3A46",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

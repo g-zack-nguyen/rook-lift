@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'none'; img-src 'self' data:; manifest-src 'self'; style-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E3A46">
+<title>Rook Lift</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAADNUlEQVR4nLRWS2gTQRiemc1uNrO7SWPVFqQVWhRprXhosYqPIsVKQUQFH32ciuBBlB49ePIq4smDRQ9iDyJiRSn24FGltqUPI6VViq9Dn0mapNndZHbGiRF8ZXbTlv4s4Z/5//m//zH/P/HtOXAMbCQhsMHkK14VqlL4eBVnYi9nmOUUeapYAKUiWNZZ6wurnNdqNs89iGS+J4s5KJVVVHsqBQ9u29qxW8JyfokCPqOhnFrE/uqN4QHA07K1rTZ0uBIiyBwW7Z8xp2OB6jCUEN5VKpdr5nQUELZGAJ6QbVfq1e0hzpOYNXdvPD2xYH9ZTk9H8c5NPA6lTNP2lq1EFlxK4gYQaqrANZs5szK5ONszTpas/L6zbCeHZ5VyTd6CpYCP58qaia8FIBu1cE1p/NXnaN8nQOhfMkJXRuepTeRSHH3xkZrCCKBLo2VtyyHZnBJCsoqJbVInZwhJkuxXM5bJaA5VkmVZUUVGhI1GKU0nop1nmrsutKoSy6wks2aK8/zLppN2Osk3Od9+6qiZiFFGRXaEfZD37uqlNkmS3g5PTEzOhEPG5Yvn+OajpwPxlFm1o5IvCSH3e5/llCW0ugjyBCHkv1pAdTI2xr/ygH8uNS0AiiCPTmYsd8fv3r7+5+bAkzugaBIC5H1/NxLhJQViIk7+/kChHZdblDGTMoIIsHBJsKBCLJ5gANoO8GNdZMQtRUrAsM10ZXlJ38NbBRVOtnd/m4/7seZixKPIjNGgjkVSnYsoc7fgNa4Z1XWhg0ED52/B2gH4+XBIHxr9MDgc+Ue0v6EuZBhM3GJFASAEDV1bXi4w95OptKFjBMG6ACQENQ03NzXy73/p2PspCNG6AAADurhjNaxCsL4aOJTML8YGRyIFpQtL/BnwqIFro1mmlYq73xPe8KpRoviFUbpFgADpONt6rbvLRefGzZ7nA69dFIQRZDM2d5863v9/+LBS9RJZ8ReUit+DrNl8ZN/50y35qSdUY6z3cf+boQhYLUBA9Z9oOdRYXwe8KJFMjUWmiEAqTBHJmOlE3HMSgFwzIlUPyYI6CyPwKQF9k+IQkWe/SfLJHENoB7i5JiHF7bUphn4AAAD///8g0MYAAAAGSURBVAMAhDRAp0/wfgAAAAAASUVORK5CYII=">
+<link rel="stylesheet" href="game.css">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rook Lift">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div id="rl-app" class="rl-app" hidden>
+  <header class="rl-topbar">
+    <div class="rl-title"><span class="rl-title-mark" id="rl-title-mark"></span><span class="rl-title-words">Rook Lift</span></div>
+    <nav class="rl-tabs" id="rl-tabs" aria-label="Sections" hidden></nav>
+  </header>
+  <div class="rl-notices" id="rl-notices"></div>
+  <main class="rl-main" id="rl-main"></main>
+  <nav class="rl-tabbar" id="rl-tabbar" aria-label="Sections" hidden></nav>
+</div>
+<p class="rl-loading" id="rl-loading">Rook Lift is loading. A first visit can take a minute on a slow connection; after it, the game starts at once, even offline.</p>
+<noscript><p class="rl-noscript">Rook Lift needs JavaScript. Turn it on in this browser's settings, then reload this page.</p></noscript>
+<script src="puzzles.js"></script>
+<script src="coach-texts.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

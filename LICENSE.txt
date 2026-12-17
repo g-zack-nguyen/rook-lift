@@ -1,0 +1,11 @@
+Rook Lift
+All rights reserved, (c) 2026 Zack Nguyen
+
+This covers Rook Lift's own work: its code, its words and coach texts, its pieces, board, icons and sounds (all drawn
+and made in code), and everything else in this folder that NOTICES.txt does not name as the work of other authors.
+
+The work of other authors keeps its own licence. The chess engine is a separate program under the GNU General Public
+License, version 3 (see COPYING.txt), and its source code is in stockfish-source-19.0.2.zip. The network runner is a
+separate program under the same licence, version 3 or later, and the human-move networks it reads are under version 3.
+chess.js, the rules of chess inside game.js, is under the BSD 2-Clause License. The puzzles are public domain
+(CC0 1.0). NOTICES.txt names each part, its authors, its licence and where its source code is.
