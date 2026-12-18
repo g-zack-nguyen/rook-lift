@@ -1,5 +1,5 @@
 /* Rook Lift offline copy (sw.js): made by the Pages build from its template - do not edit */
-/* build 1.0.0-95ac8c8297c302cf: a cache-first copy of the game's 19 files, each checked against its sha256 */
+/* build 1.1.0-41fa62c209af7a0c: a cache-first copy of the game's 19 files, each checked against its sha256 */
 'use strict';
 (function rookLiftServiceWorker(BUILD, FILES) {
   const SCOPE = new URL('./', self.location.href);
@@ -101,17 +101,17 @@
       }
     })());
   });
-})("1.0.0-95ac8c8297c302cf", [
+})("1.1.0-41fa62c209af7a0c", [
   ["COPYING.txt","0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b"],
   ["LICENSE.txt","2872087b23e5cc3ff44b02da26923e8271106115727d8c8907bed010762ae5df"],
   ["NOTICES.txt","90620ec6d9ab2d9d9ccce324932c964427819a4bc6d23c8a939e3a3acae23a3e"],
-  ["apple-touch-icon.png","fcd55b317541bb48da5ece73522a1c93cdc278e4bbc7139ed161bd39d4f7e1d0"],
+  ["apple-touch-icon.png","84da386b8f051803f32cfe6c301a39332026a999a5bd7eece5dd3a6d36b3c560"],
   ["coach-texts.js","e2a96467ad6bffc4c8a6d5ded0c4e3e6cca9f19ab765e3bcf8cfa5150d09b850"],
-  ["game.css","368e011ff4986e9e4cf0a1fae17b4f3013913045f61f9bd56e73dc3569222140"],
-  ["game.js","f0ace30ce6301c7bf9d15f8f9255bf5ad65202936130f2b1e4bc625b4cdd592f"],
-  ["icon-192.png","f5da67d962a2dba7e19055bb865997014544174e7ef6ec34b51f818652506aff"],
-  ["icon-512.png","9f1c4adfc9f483f3a788b61719f32eb30f7a460f9705fbb5c9a9140c38e69664"],
-  ["index.html","21966206ba2e3bdb3907d26cc438b4c3ec800c1291460eb801202fc2c75889bd"],
+  ["game.css","897cb2d92d08e015b25d5820e0221113b0512171b5de8ec47e9827c2daae6364"],
+  ["game.js","daad76913914526e32248dd96fa8e091dd01b74569a0d09678c441b6a7a81ceb"],
+  ["icon-192.png","c31cce8906fc5038b36bdfcdcb150bcfe714a5666e3c293a51b1241045a4abdc"],
+  ["icon-512.png","0a06ae17756b80e35dd4cb540de6f5631a1d24054af6b379ef79c5050b211bc1"],
+  ["index.html","a517976b7958e4cd9a95cc8eff89801a3fc904dc2a8ea80532bad6bd9b8ee171"],
   ["maia-1100.pb.gz","e1cf1cd0c96b8a4fa6a275f4b9fd54ed1ffebf9fe44641b9fceded310e9619c4"],
   ["maia-1300.pb.gz","36195f87bf4761834baa0bf87472b18509a7261a9d7d6f1a8443261369a733f2"],
   ["maia-1500.pb.gz","35ab6f20421d59e1df3b17c5a5016947af4c6761368ef84044a9a9c7619a9a00"],
