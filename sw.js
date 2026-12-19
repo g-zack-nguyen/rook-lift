@@ -1,5 +1,5 @@
 /* Rook Lift offline copy (sw.js): made by the Pages build from its template - do not edit */
-/* build 1.1.0-41fa62c209af7a0c: a cache-first copy of the game's 19 files, each checked against its sha256 */
+/* build 1.1.1-bd2d63c303b97cb9: a cache-first copy of the game's 19 files, each checked against its sha256 */
 'use strict';
 (function rookLiftServiceWorker(BUILD, FILES) {
   const SCOPE = new URL('./', self.location.href);
@@ -101,14 +101,14 @@
       }
     })());
   });
-})("1.1.0-41fa62c209af7a0c", [
+})("1.1.1-bd2d63c303b97cb9", [
   ["COPYING.txt","0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b"],
   ["LICENSE.txt","2872087b23e5cc3ff44b02da26923e8271106115727d8c8907bed010762ae5df"],
   ["NOTICES.txt","90620ec6d9ab2d9d9ccce324932c964427819a4bc6d23c8a939e3a3acae23a3e"],
   ["apple-touch-icon.png","84da386b8f051803f32cfe6c301a39332026a999a5bd7eece5dd3a6d36b3c560"],
   ["coach-texts.js","e2a96467ad6bffc4c8a6d5ded0c4e3e6cca9f19ab765e3bcf8cfa5150d09b850"],
-  ["game.css","897cb2d92d08e015b25d5820e0221113b0512171b5de8ec47e9827c2daae6364"],
-  ["game.js","daad76913914526e32248dd96fa8e091dd01b74569a0d09678c441b6a7a81ceb"],
+  ["game.css","18f885111b3afb5886e963cefb121a7912991432b6b8f35f75f3c0fefccafe73"],
+  ["game.js","1e51181cd2b15811467eaaaa21abbb3a19302d8c2762efdb0b750a74ddb260d9"],
   ["icon-192.png","c31cce8906fc5038b36bdfcdcb150bcfe714a5666e3c293a51b1241045a4abdc"],
   ["icon-512.png","0a06ae17756b80e35dd4cb540de6f5631a1d24054af6b379ef79c5050b211bc1"],
   ["index.html","a517976b7958e4cd9a95cc8eff89801a3fc904dc2a8ea80532bad6bd9b8ee171"],

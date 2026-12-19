@@ -37,6 +37,7 @@
   --rl-hl-check-line: #9E1B27;
   --rl-hl-hover-line: rgba(0, 0, 0, 0.55);
   --rl-target: rgba(0, 0, 0, 0.50);
+  --rl-castle: #8B1E6B;
 
   --rl-accent: #23955A;
   --rl-accent-ink: #FFFFFF;
@@ -129,6 +130,7 @@ html:not(.rl-phone) .rl-screen:has(> .rl-play) { container: rl-play-screen / siz
 
 .rl-target-move { fill: var(--rl-target); }
 .rl-target-take { fill: none; stroke: var(--rl-target); stroke-width: 9; }
+.rl-castle { fill: var(--rl-castle); }
 
 .rl-piece.is-movable { cursor: grab; }
 .rl-board-wrap.is-dragging, .rl-board-wrap.is-dragging .rl-piece { cursor: grabbing; }
@@ -1313,17 +1315,52 @@ html.rl-phone .rl-screen--review .rl-rv-logbox .rl-rv-logclose { min-height: var
 .rl-coach-part .rl-coach-markline { font-weight: 700; }
 .rl-coach-part .rl-coach-s--head, .rl-coach-part[data-part="10"] .rl-coach-s { font-variant-numeric: tabular-nums; }
 .rl-coach-part .rl-coach-held { margin-top: 2px; }
-.rl-coach-chipno {
-  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 3px; margin-right: 7px;
-  border-radius: 4px; background: #111111; color: #FFFFFF; font-size: 14px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
-}
-.rl-coach .rl-coach-linebtn[aria-pressed="true"] .rl-coach-chipno { background: #FFFFFF; color: #111111; }
 html:not(.rl-phone) .rl-coach.is-stepping .rl-coach-strip { top: auto; bottom: -16px; box-shadow: 0 -8px 18px rgba(30, 38, 46, 0.14); }
 html.rl-phone .rl-coach .rl-coach-howto { min-height: var(--rl-tap); padding: 0 8px; margin-left: -8px; font-size: 15px; }
 html.rl-phone .rl-coach .rl-coach-part-head { font-size: 17px; }
 html.rl-phone .rl-coach-partno { min-width: 24px; height: 24px; font-size: 15px; }
 html.rl-phone .rl-coach .rl-coach-label { font-size: 15px; }
-html.rl-phone .rl-coach-chipno { min-width: 22px; height: 22px; font-size: 15px; }
+
+.rl-coach-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 14px; line-height: 1.3; color: var(--rl-ink); }
+.rl-coach-legend[hidden] { display: none; }
+.rl-coach-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.rl-coach-legend-pic { display: inline-flex; flex: none; }
+.rl-coach-legend-pic .rl-arrow-swatch { width: 46px; height: 16px; }
+.rl-coach-parts > .rl-coach-part { font-size: 16px; }
+.rl-coach-moreparts > .rl-coach-part { font-size: 15px; }
+.rl-coach-moreparts { margin-top: 2px; }
+.rl-coach-moreparts[hidden] { display: none; }
+.rl-coach-part .rl-coach-markline { font-size: 20px; line-height: 1.35; font-weight: 400; }
+.rl-coach-part .rl-coach-markline .rl-coach-part-badges { vertical-align: middle; margin-right: 10px; }
+.rl-coach-part .rl-coach-markline .rl-coach-badge { width: 32px; height: 32px; }
+.rl-coach-mark-word { font-weight: 700; }
+.rl-coach-part.rl-coach-part--press { padding-top: 0; }
+.rl-coach .rl-coach-part-press {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; margin: 0; padding: 0 8px 0 0; border: 0; border-radius: 8px;
+  background: transparent; color: inherit; font: inherit; line-height: 1.3; text-align: left; cursor: pointer;
+}
+.rl-coach .rl-coach-part-press:hover { background: #EEF1F4; }
+.rl-coach .rl-coach-part-press:focus-visible { outline: 3px solid var(--rl-focus); outline-offset: 1px; }
+.rl-coach-part-hint { flex: none; margin-left: auto; width: 20px; height: 20px; color: var(--rl-ink-soft); }
+.rl-coach-part.is-pressed { outline: 2px solid #111111; outline-offset: 2px; border-radius: 8px; }
+.rl-coach .rl-coach-see { justify-self: start; align-self: flex-start; min-height: 38px; padding: 0 14px; font-size: 15px; }
+.rl-coach .rl-coach-see.rl-coach-see--row { margin-left: 8px; min-height: 30px; padding: 0 11px; font-size: 14px; vertical-align: middle; }
+.rl-coach .rl-coach-moreline {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px 8px 14px;
+  text-align: left; white-space: normal; line-height: 1.35; font-size: 15px; font-weight: 600; background: #FFFFFF; border-radius: 9px;
+}
+.rl-coach .rl-coach-moreline[aria-expanded="true"] { background: #EEF1F4; }
+.rl-coach .rl-coach-moreline .rl-coach-icon { transform: rotate(90deg); }
+.rl-coach-strip .rl-coach-step { font-size: 16px; }
+html.rl-phone .rl-coach-legend { font-size: 15px; }
+html.rl-phone .rl-coach-parts > .rl-coach-part { font-size: 17px; }
+html.rl-phone .rl-coach-moreparts > .rl-coach-part { font-size: 16px; }
+html.rl-phone .rl-coach-part .rl-coach-markline { font-size: 21px; }
+html.rl-phone .rl-coach-part .rl-coach-markline .rl-coach-badge { width: 36px; height: 36px; }
+html.rl-phone .rl-coach .rl-coach-see { min-height: var(--rl-tap); font-size: 16px; }
+html.rl-phone .rl-coach .rl-coach-see.rl-coach-see--row { min-height: var(--rl-tap); min-width: var(--rl-tap); font-size: 15px; }
+html.rl-phone .rl-coach .rl-coach-moreline { font-size: 16px; }
+html.rl-phone .rl-coach-strip .rl-coach-step { font-size: 17px; }
 .rl-screen--review {
   --rl-rv-amber-bg: #FFF4D6;
   --rl-rv-amber-line: #E7D29A;
@@ -1442,7 +1479,7 @@ html.rl-phone .rl-coach-chipno { min-width: 22px; height: 22px; font-size: 15px;
 .rl-screen--review .rl-rv-icon { width: 20px; height: 20px; flex: none; }
 .rl-screen--review .rl-rv-where {
   flex: 1 1 90px; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap;
+  font-weight: 650; font-variant-numeric: tabular-nums; white-space: normal; line-height: 1.15; text-align: center;
 }
 .rl-screen--review .rl-rv-where-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rl-screen--review .rl-rv-where-mark { display: inline-flex; flex: none; }
@@ -1581,7 +1618,6 @@ html.rl-phone .rl-screen--review .rl-rv-item-marks.is-none { font-size: 14px; }
 .rl-screen--tutorial .rl-tut-side > * { flex: none; margin: 0; }
 .rl-screen--tutorial .rl-tut-side .rl-tut-top { margin: 0; }
 .rl-screen--tutorial .rl-tut-title { margin: 0; font-size: 20px; line-height: 1.25; }
-.rl-screen--tutorial .rl-tut-count { margin: 0; font-size: 14px; font-weight: 700; color: var(--rl-ink-soft); letter-spacing: 0.3px; }
 .rl-screen--tutorial .rl-tut-words { margin: 0; font-size: 16px; line-height: 1.5; }
 .rl-screen--tutorial .rl-tut-status {
   margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--rl-tut-soft); font-weight: 600; font-size: 15px;
@@ -1600,7 +1636,9 @@ html:not(.rl-phone) .rl-screen--tutorial .rl-tut-head { top: -16px; }
   position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 10px; margin: 4px -18px 0;
   padding: 10px 18px 14px; background: var(--rl-paper); border-top: 1px solid var(--rl-line);
 }
-.rl-screen--tutorial .rl-tut-navcount { flex: 1 1 auto; text-align: center; font-size: 14px; font-weight: 700; color: var(--rl-ink-soft); }
+.rl-screen--tutorial .rl-tut-progress { flex: 1 1 auto; display: flex; align-items: center; gap: 2px; height: 6px; min-width: 48px; margin: 0 4px; }
+.rl-screen--tutorial .rl-tut-seg { flex: 1 1 0; min-width: 2px; height: 6px; border-radius: 3px; background: var(--rl-line); }
+.rl-screen--tutorial .rl-tut-seg.is-done, .rl-screen--tutorial .rl-tut-seg.is-now { background: var(--rl-bar); }
 .rl-screen--tutorial .rl-tut-nav .rl-btn { min-width: 96px; }
 .rl-screen--tutorial .rl-tut-donebtn { white-space: nowrap; }
 
@@ -1669,8 +1707,9 @@ html:not(.rl-phone) .rl-screen--tutorial .rl-tut-head { top: -16px; }
 .rl-tut-badge-bg { stroke: #FFFFFF; stroke-width: 1.5; }
 .rl-screen--tutorial .rl-tut-legend { color: var(--rl-ink); font-size: 14px; }
 .rl-screen--tutorial .rl-tut-swatch { display: inline-flex; flex: none; width: 70px; justify-content: center; }
-.rl-screen--tutorial .rl-tut-pic-held { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: start; padding: 10px; border: 1px dashed #8C877B; border-radius: 8px; font-size: 15px; }
-.rl-screen--tutorial .rl-tut-pic-held .rl-tut-fakebtn { grid-column: 2; justify-self: start; }
+.rl-screen--tutorial .rl-tut-pic-held { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; border: 1px dashed #8C877B; border-radius: 8px; font-size: 15px; }
+.rl-screen--tutorial .rl-tut-pic-heldhead { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+.rl-screen--tutorial .rl-tut-pic-heldwords { padding: 8px 10px; border-radius: 8px; background: var(--rl-tut-soft); }
 .rl-screen--tutorial .rl-tut-partno {
   display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px;
   border-radius: 5px; background: #111111; color: #FFFFFF; font-size: 14px; font-weight: 700;
@@ -1683,6 +1722,7 @@ html:not(.rl-phone) .rl-screen--tutorial .rl-tut-head { top: -16px; }
 .rl-screen--tutorial .rl-tut-steps { margin: 0; padding-left: 1.4em; font-size: 15px; }
 .rl-screen--tutorial .rl-tut-counts { gap: 12px; }
 .rl-screen--tutorial .rl-tut-count { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; }
+.rl-screen--tutorial .rl-tut-counts .rl-tut-count { margin: 0; color: var(--rl-ink-soft); letter-spacing: 0.3px; }
 .rl-screen--tutorial .rl-tut-graph { width: 100%; height: 110px; }
 .rl-screen--tutorial .rl-tut-graph-even { stroke: var(--rl-line); stroke-width: 2; stroke-dasharray: 6 5; }
 .rl-screen--tutorial .rl-tut-graph-line { stroke: var(--rl-focus); stroke-width: 3; stroke-linejoin: round; }
@@ -1731,7 +1771,7 @@ html.rl-phone .rl-screen--tutorial .rl-tut-play.rl-tut-pin .rl-tut-head { top: c
   html.rl-phone .rl-screen--tutorial .rl-tut-play.rl-tut-pin .rl-tut-head { position: relative; top: auto; }
 }
 html.rl-phone .rl-screen--tutorial .rl-tut-play.rl-tut-pin > .rl-tut-side::after { content: ""; display: block; flex: none; height: 50vh; }
-html.rl-phone .rl-screen--tutorial .rl-tut-side:has(.rl-coach.is-stepping) > :is(.rl-tut-top, .rl-tut-title, .rl-tut-count) { display: none; }
+html.rl-phone .rl-screen--tutorial .rl-tut-side:has(.rl-coach.is-stepping) > :is(.rl-tut-top, .rl-tut-title) { display: none; }
 html.rl-phone .rl-screen--tutorial .rl-tut-fakebtn, html.rl-phone .rl-screen--tutorial .rl-tut-pic-label { font-size: 14px; }
 html.rl-phone .rl-screen--tutorial .rl-tut-values { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 html.rl-phone .rl-screen--tutorial .rl-tut-swatch { width: 60px; }
