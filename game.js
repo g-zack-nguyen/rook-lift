@@ -1,4 +1,4 @@
-/* Rook Lift 1.1.3: the 62 scripts of the game in the order of its index.html (chess.js 1.4.0 among them: BSD 2-Clause License, its notice below and NOTICES.txt), then the offline part of this folder. */
+/* Rook Lift 1.1.4: the 62 scripts of the game in the order of its index.html (chess.js 1.4.0 among them: BSD 2-Clause License, its notice below and NOTICES.txt), then the offline part of this folder. */
 (function (RL) {
   'use strict';
 
@@ -5395,7 +5395,7 @@ exports.xoroshiro128 = xoroshiro128;
   var COLLAR = rbox(24.5, 69, 75.5, 80.5, 0);
 
   var F = {
-    p: [52, 8.5, 81.5, 19.5],
+    p: [50.5, 6.5, 81.5, 19.5],
     b: [64, 9, 80, 21.5],
     q: [53, 12.4, 80, 23.2],
     k: [53, 12.4, 80, 23.2],
@@ -5405,10 +5405,10 @@ exports.xoroshiro128 = xoroshiro128;
   var SHAPES = {
     p: [
       { kind: 'body', d: flare(F.p[0], F.p[1], F.p[2], F.p[3]), join: 'miter' },
-      { kind: 'body', d: rbox(27.5, 81, 72.5, 91, 0), join: 'miter' },
-      { kind: 'body', d: circle(50, 45, 12.5), join: 'round' },
+      { kind: 'body', d: rbox(26.5, 81, 73.5, 91, 0), join: 'miter' },
+      { kind: 'body', d: circle(50, 40, 14.5), join: 'round' },
       { kind: 'joint', d: across(81, half('p', 81)) },
-      { kind: 'joint', d: 'M43.1,55.42A12.5,12.5 0 0 0 56.9,55.42' },
+      { kind: 'joint', d: 'M45.1,53.65A14.5,14.5 0 0 0 54.9,53.65' },
     ],
     r: [
       { kind: 'body', d: 'M30.5,34L28.5,70H71.5L69.5,34Z', join: 'miter' },
@@ -6972,12 +6972,19 @@ exports.xoroshiro128 = xoroshiro128;
     } catch (e) { return 0; }
   }
 
+  var jump = null;
+  function clockNow() { return RL.clock && typeof RL.clock.now === 'function' ? RL.clock.now() : 0; }
   function boardInSight(el, o) {
     if (!isOn() || !el || typeof el.getBoundingClientRect !== 'function') return false;
     var go = function () {
       try {
         var r = el.getBoundingClientRect(), top = safeTop(), vh = window.innerHeight || 0;
-        if (r.top < top - 1 || r.top > top + (vh - top) * 0.4) window.scrollTo(0, Math.max(0, (window.pageYOffset || 0) + r.top - top - GAP));
+        if (r.top < top - 1 || r.top > top + (vh - top) * 0.4) {
+          var y0 = window.pageYOffset || 0;
+          window.scrollTo(0, Math.max(0, y0 + r.top - top - GAP));
+          var y1 = window.pageYOffset || 0;
+          if (Math.abs(y1 - y0) > 1) jump = { at: clockNow(), y: y1 };
+        }
       } catch (e) { }
     };
     if (o && o.later) setTimeout(go, 0); else go();
@@ -6994,6 +7001,7 @@ exports.xoroshiro128 = xoroshiro128;
     isOn: isOn,
     safeTop: safeTop,
     boardInSight: boardInSight,
+    lastJump: function () { return jump ? { at: jump.at, y: jump.y } : null; },
     sleepWorkers: sleepWorkers,
     testInsets: function () { return applied ? { top: applied.top, right: applied.right, bottom: applied.bottom, left: applied.left } : null; },
   };
@@ -13812,6 +13820,11 @@ exports.xoroshiro128 = xoroshiro128;
     });
     return out;
   }
+  function pickMate(ms, first) {
+    if (first && ms.indexOf(first) >= 0) return first;
+    var rank = function (u) { return u.length < 5 ? 0 : 1 + 'qrbn'.indexOf(u.charAt(4)); };
+    return ms.slice().sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : 1); })[0];
+  }
   function takenBy(fen, uci) {
     var d = describe(fen, uci);
     if (!d || !d.captured) return null;
@@ -14065,9 +14078,8 @@ exports.xoroshiro128 = xoroshiro128;
     var full = lead + move(fen, uci, { you: you, verb: 'none' });
     if (n(full) <= 12) return full;
     var d = describe(fen, uci, { from: true });
+    if (d && d.promotion) return lead + owner(d.color, you) + ' ' + NAMES[d.piece] + ' on ' + d.from + ' becomes a ' + NAMES[d.promotion] + ' on ' + d.to;
     if (d && d.captured && !d.castle) {
-      var short = lead + owner(d.color, you) + ' ' + NAMES[d.piece] + ' on ' + d.from + ' takes on ' + d.to + (d.promotion ? ' and becomes a ' + NAMES[d.promotion] : '');
-      if (n(short) <= 12) return short;
       return lead + owner(d.color, you) + ' ' + NAMES[d.piece] + ' on ' + d.from + ' takes on ' + d.to;
     }
     return lead + move(fen, uci, { you: you, verb: 'none', promo: false });
@@ -14086,6 +14098,7 @@ exports.xoroshiro128 = xoroshiro128;
       return f.label + ': ' + MEANING[f.meaning] + '.';
     }],
     'plain.unsure': [1, ['you'], function () { return 'The coach is not sure how good this move is.'; }],
+    'plain.hadTo': [1, ['c', 'you'], function (f) { return cap(subj(f.c, f.you)) + ' had to stop a checkmate.'; }],
     'plain.markUnsure': [1, ['you'], function () { return 'The coach is sure of this, but not sure why.'; }],
     'plain.now': [1, ['band', 'you'], function (f) {
       if (!f.because) return (f.whatif ? 'After it, ' : 'Now ') + BAND_WORDS[f.band](f.lead, f.you) + '.';
@@ -14117,6 +14130,7 @@ exports.xoroshiro128 = xoroshiro128;
     'plain.attacks': [2, ['target', 'you'], function (f) { return 'It attacks ' + pieceOn(f.target.color, f.you, f.target.type, f.target.sq) + '.'; }],
     'plain.stops': [2, ['opp', 'you', 'how'], function (f) {
       var who = subj(f.opp, f.you);
+      if (f.how === 'mate' && f.mate1 && f.mate1.promo) return 'It stops ' + pieceOn(f.mate1.color, f.you, f.mate1.type, f.mate1.sq) + ' from becoming a ' + NAMES[f.mate1.promo] + ' with checkmate.';
       if (f.how === 'mate' && f.mate1) return 'It stops ' + pieceOn(f.mate1.color, f.you, f.mate1.type, f.mate1.sq) + ' from checkmating ' + (f.opp === f.you ? side(other(f.opp)) : 'you') + ' on ' + f.mate1.to + '.';
       if (f.how === 'mate') return 'It stops ' + who + ' from giving checkmate.';
       if (f.how === 'take') return 'It stops ' + who + ' from taking ' + pieceOn(other(f.opp), f.you, f.take.type, f.take.sq) + '.';
@@ -14130,6 +14144,11 @@ exports.xoroshiro128 = xoroshiro128;
     'plain.out': [2, ['c', 'you', 'piece'], function (f) { return 'It brings ' + owner(f.c, f.you) + ' ' + NAMES[f.piece] + ' out to play.'; }],
     'plain.evade': [2, ['c', 'you'], function (f) { return 'It gets ' + owner(f.c, f.you) + ' king out of check.'; }],
     'plain.draw': [2, ['you'], function () { return 'The game ends in a draw.'; }],
+    'plain.back': [2, ['sq', 'you'], function (f) { return 'It takes back on ' + f.sq + '.'; }],
+    'plain.away': [2, ['by', 'you'], function (f) { return 'It gets away from ' + pieceOn(f.by.color, f.you, f.by.type, f.by.sq) + '.'; }],
+    'plain.steps': [2, ['piece', 'n', 'you'], function (f) {
+      return cap(pieceOn(f.piece.color, f.you, f.piece.type, f.piece.sq)) + ' is ' + NUM[f.n] + (f.n === 1 ? ' step' : ' steps') + ' from becoming a queen.';
+    }],
     'plain.mateFirst': ['facts', ['fen', 'move', 'you'], function (f) {
       var d = describe(f.fen, f.move, { from: true, captured: true }), who = pieceOn(d.color, f.you, d.piece, d.from);
       var t = takenBy(f.fen, f.move), chk = d.mate ? ', checkmate' : d.check ? ', check' : '';
@@ -14155,15 +14174,17 @@ exports.xoroshiro128 = xoroshiro128;
       return cap(subj(f.by, f.you)) + ' can checkmate ' + vs + ' in ' + count + (f.whatever ? ', whatever ' + (f.by === f.you ? side(other(f.by)) + ' plays' : 'you play') : '') + '.';
     }],
     'plain.mateFirstIs': ['facts', ['fen', 'move', 'you'], function (f) {
+      var dp = describe(f.fen, f.move, { from: true });
+      if (dp && dp.promotion) return 'First, ' + pieceOn(dp.color, f.you, dp.piece, dp.from) + ' becomes a ' + NAMES[dp.promotion] + ' on ' + dp.to + '.';
       var n12 = function (t) { return ('The first move is ' + t).split(' ').length <= 12; };
       var w = move(f.fen, f.move, { you: f.you, verb: 'none' }).replace(' takes ', ' taking ');
-      if (!n12(w)) w = move(f.fen, f.move, { you: f.you, verb: 'none', promo: false }).replace(' takes ', ' taking ');
       if (!n12(w)) { var d = describe(f.fen, f.move, { from: true }); if (d && d.captured) w = owner(d.color, f.you) + ' ' + NAMES[d.piece] + ' on ' + d.from + ' taking on ' + d.to; }
       return 'The first move is ' + w + '.';
     }],
     'plain.mateUnsure': [3, ['by', 'you'], function (f) { return cap(subj(f.by, f.you)) + ' can checkmate ' + (f.by === f.you ? side(other(f.by)) : 'you') + ', but the coach is not sure how.'; }],
     'plain.mateMove': [3, ['fen', 'move', 'you'], function (f) {
       var d = describe(f.fen, f.move);
+      if (d.promotion) return cap(pieceOn(d.color, f.you, d.piece, d.from)) + ' can become a ' + NAMES[d.promotion] + ' on ' + d.to + ', checkmate.';
       return pieceOn(d.color, f.you, d.piece, d.from).replace(/^./, function (x) { return x.toUpperCase(); }) +
         (d.captured ? ' can take on ' + d.to : ' can go to ' + d.to) + ' and checkmate ' + (d.color === f.you ? side(other(d.color)) : 'you') + '.';
     }],
@@ -14196,6 +14217,7 @@ exports.xoroshiro128 = xoroshiro128;
     'plain.wants': [3, ['by', 'you', 'how'], function (f) {
       if (f.how === 'mate' && f.fen && f.move) {
         var dm = describe(f.fen, f.move);
+        if (dm.promotion) return 'Next, ' + pieceOn(dm.color, f.you, dm.piece, dm.from) + ' wants to become a ' + NAMES[dm.promotion] + ' with checkmate.';
         return 'Next, ' + pieceOn(dm.color, f.you, dm.piece, dm.from) + ' wants to checkmate ' + (f.by === f.you ? side(other(f.by)) : 'you') + ' on ' + dm.to + '.';
       }
       if (f.how === 'mate') return 'Next, ' + side(f.by) + ' wants to checkmate ' + (f.by === f.you ? side(other(f.by)) : 'you') + '.';
@@ -14207,11 +14229,41 @@ exports.xoroshiro128 = xoroshiro128;
       return who + (d.captured ? ' can take on ' + d.to : ' can go to ' + d.to) + ', a strong move.';
     }],
     'plain.calm': [3, ['by', 'you'], function (f) { return side(f.by) + ' cannot win anything ' + (f.next ? 'next' : 'right now') + '.'; }],
+    'plain.wantsQueen': [3, ['fen', 'move', 'by', 'you'], function (f) {
+      var dq = describe(f.fen, f.move);
+      return 'Next, ' + pieceOn(dq.color, f.you, dq.piece, dq.from) + ' wants to become a queen on ' + dq.to + '.';
+    }],
+    'plain.cannotTake': ['facts', ['piece', 'target', 'you'], function (f) {
+      return cap(pieceOn(f.piece.color, f.you, f.piece.type, f.piece.sq)) + ' cannot take ' + pieceOn(f.target.color, f.you, f.target.type, f.target.sq) + '.';
+    }],
+    'plain.cannotMove': ['facts', ['piece', 'you'], function (f) { return cap(pieceOn(f.piece.color, f.you, f.piece.type, f.piece.sq)) + ' cannot move.'; }],
+    'plain.cannotWhy': ['facts', ['king', 'by', 'you'], function (f) {
+      if (f.by.type === 'k' && f.target) return cap(pieceOn(f.by.color, f.you, f.by.type, f.by.sq)) + ' protects ' + pieceOn(f.target.color, f.you, f.target.type, f.target.sq) + '.';
+      return 'That would ' + (f.still ? 'leave ' : 'put ') + owner(f.king, f.you) + ' king in check from ' + pieceOn(f.by.color, f.you, f.by.type, f.by.sq) + '.';
+    }],
+    'plain.cannotRule': ['facts', ['how', 'you'], function (f) {
+      return f.how === 'kings' ? 'A king may not go next to the other king.' : 'No side may leave its own king in check.';
+    }],
+    'plain.couldTake': ['facts', ['fen', 'move', 'you'], function (f) {
+      var d = describe(f.fen, f.move), t = takenBy(f.fen, f.move);
+      return cap(pieceOn(d.color, f.you, d.piece, d.from)) + ' could take ' + pieceOn(t.color, f.you, t.type, t.sq) + '.';
+    }],
+    'plain.thenWould': ['facts', ['fen', 'move', 'you'], function (f) {
+      var d = describe(f.fen, f.move), t = takenBy(f.fen, f.move), who = pieceOn(d.color, f.you, d.piece, d.from);
+      if (d.promotion) return 'Then ' + who + ' would become a ' + NAMES[d.promotion] + ' on ' + d.to + (d.mate ? ', checkmate' : '') + '.';
+      return 'Then ' + who + (t ? ' would take ' + pieceOn(t.color, f.you, t.type, t.sq) : ' would go to ' + d.to) + (d.mate ? ', checkmate' : '') + '.';
+    }],
+    'plain.threatMate': ['facts', ['fen', 'move', 'by', 'you'], function (f) {
+      var dm = describe(f.fen, f.move);
+      return 'Next, ' + pieceOn(dm.color, f.you, dm.piece, dm.from) + ' wants to checkmate ' + (f.by === f.you ? side(other(f.by)) : 'you') + ' on ' + dm.to + '.';
+    }],
     'plain.better': [4, ['fen', 'move', 'you', 'lead'], function (f) {
       var lead = f.lead === 'little' ? 'A little better' : f.lead === 'now' ? 'Your best move' : 'Better';
       return fit(lead + ': ', f.fen, f.move, f.you) + '.';
     }],
     'plain.yourBest': [4, ['fen', 'move', 'you'], function (f) { return fit('Your best move: ', f.fen, f.move, f.you) + '.'; }],
+    'plain.canTake': [4, ['piece', 'you'], function (f) { return 'You can take ' + pieceOn(f.piece.color, f.you, f.piece.type, f.piece.sq) + ' for free.'; }],
+    'plain.canTakeWhy': [4, ['piece', 'you'], function (f) { return 'None of ' + owner(f.piece.color, f.you) + ' pieces can take back on ' + f.piece.sq + '.'; }],
     'plain.keepsAny': [4, ['opp', 'you', 'type'], function (f) {
       if (f.lose) return 'Better: a move that does not lose your ' + NAMES[f.type] + '.';
       return 'Better: a move that does not give ' + side(f.opp) + ' your ' + NAMES[f.type] + ' for free.';
@@ -14339,6 +14391,7 @@ exports.xoroshiro128 = xoroshiro128;
     'you your white black whites blacks yours are am be back two three four found ' +
     'must whatever because worth more than off fill other squares next else between step moving put puts once fewer away by ' +
     'none own would let had any checkmating going behind same position came times fifty neither side enough turn make so ' +
+    'may leave becoming steps ' +
     'stays plays ahead smaller five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty').split(/\s+/);
 
   function register() {
@@ -14368,11 +14421,15 @@ exports.xoroshiro128 = xoroshiro128;
     if (p34.mateAgainst) p2 = [];
     var p1b = tryPart(b, 'part 1', function () { return part1b(x, p2, p34); }) || { list: [] };
     p1 = p1.concat(p1b.list);
-    if (p1b.noUnsure) p1 = p1.filter(function (d) { return d.id !== 'plain.unsure'; });
+    if (p1b.noUnsure || (x.theirs && p34.mateAgainst)) p1 = p1.filter(function (d) { return d.id !== 'plain.unsure'; });
     if (p1b.letGo) p2 = p2.filter(function (d) { return !d.facts.fallback; });
-    if (x.bad && !x.theirs && !x.hold && !x.term && p1.length <= 2 && p1.some(function (d) { return d.id === 'plain.mark'; }) &&
-      !p1.some(function (d) { return d.id === 'plain.markWhy'; }) && !(p34.p3 || []).some(function (d) { return d.id !== 'plain.calm'; }) && !(p34.p4 || []).length) {
+    if (x.bad && !x.term && p1.length <= 2 && p1.some(function (d) { return d.id === 'plain.mark'; }) && !p1.some(function (d) { return d.id === 'plain.markWhy'; }) &&
+      (x.theirs ? !p34.mateAgainst : !x.hold && !(p34.p3 || []).some(function (d) { return d.id !== 'plain.calm'; })) && !(p34.p4 || []).length) {
       p1.push({ id: 'plain.markUnsure', facts: { you: x.you, claims: [] }, source: x.board0 });
+    }
+    var stopD = p2.filter(function (d) { return d.id === 'plain.stops' && d.facts.how === 'mate' && !!d.facts.mate1; })[0];
+    if (stopD && p1.length <= 2 && p1.some(function (d) { return d.id === 'plain.unsure'; })) {
+      p1.push({ id: 'plain.hadTo', facts: { c: x.mover, you: x.you, claims: stopD.facts.claims.filter(function (c) { return c.type === 'board'; }) }, source: x.board0 });
     }
     var p9 = tryPart(b, 'part 9', function () { return part9(x, p34); }) || [];
     [p1, p2, p34.p3, p34.p4].forEach(function (list, pi) {
@@ -14650,7 +14707,10 @@ exports.xoroshiro128 = xoroshiro128;
     var out = { list: [], letGo: false };
     if (x.term === 'checkmate') return out;
     var p3 = p34.p3 || [], p4 = p34.p4 || [];
-    var isMateId = function (d) { return /^plain\.(mate[A-Z]|mateMove|mate$|box\.)/.test(d.id) || (d.id === 'plain.wants' && d.facts.how === 'mate') || d.id === 'plain.why.mate' || (d.id === 'plain.lost' && d.facts.type === 'mate'); };
+    var isMateId = function (d) {
+      if (d.facts && (d.facts.whyNot || d.facts.threatBox)) return false;
+      return /^plain\.(mate[A-Z]|mateMove|mate$|box\.)/.test(d.id) || (d.id === 'plain.wants' && d.facts.how === 'mate') || d.id === 'plain.why.mate' || (d.id === 'plain.lost' && d.facts.type === 'mate');
+    };
     var mateSaid = p2.concat(p3, p4).some(isMateId) || !!x.saidMate;
     if (!x.theirs && !x.hold && x.mk && x.mk.label && x.mk.label !== 'Best' && x.mk.label !== 'Best or Good') {
       var B = x.B, A = x.A, mover = x.mover, opp = x.opp, bm = B && B.best ? B.best.move : null;
@@ -14748,6 +14808,7 @@ exports.xoroshiro128 = xoroshiro128;
     var list = [];
     if (x.term === 'checkmate') {
       if (!x.saidMate) list.push({ id: 'plain.mate', facts: { you: you, claims: [{ type: 'board', test: 'mate', fen: x.fen0, move: x.move }] }, source: src });
+      if (mf.promotion) list.push({ id: 'plain.promotes', facts: { c: mover, you: you, piece: mf.promotion, claims: [{ type: 'board', test: 'promotes', fen: x.fen0, move: x.move, piece: mf.promotion }] }, source: src });
       var bx = mateBox(x.fen1, { you: you, part: 2, box: 'why', source: x.board1 }) || [];
       if (bx.length) x.info.mates.push({ row: x.theirs ? 'their mate given' : 'his mate given', how: 'box' });
       return list.concat(bx);
@@ -14778,6 +14839,10 @@ exports.xoroshiro128 = xoroshiro128;
       var how = winsHowOf(x, x.A && x.A.best ? x.A.best.prefix : null, x.fen1, won.type, x.fen1, [], 2, src);
       if (how) list.splice(wi + 1, 0, how); else list.splice(wi, 1);
     }
+    var pst = x.theirs ? pastIn(x) : null;
+    if (pst && pst.took && mf.capture && mf.to === pst.to) {
+      list.push({ id: 'plain.back', facts: { sq: pst.to, you: you, claims: [{ type: 'board', test: 'takeBack', fen: pst.from, last: pst.last, move: x.move }] }, source: src });
+    }
     var big = list.length > 0;
     if (mf.check && !d.mate && !big && !x.titleCheck) list.push({ id: 'plain.check', facts: { you: you, claims: [{ type: 'board', test: 'check', fen: x.fen0, move: x.move }] }, source: src });
     var forked = (list.some(function (y) { return y.id === 'plain.fork'; }) ? mf.fork : []).map(function (p) { return p.sq; });
@@ -14792,8 +14857,9 @@ exports.xoroshiro128 = xoroshiro128;
     };
     if (worth.length) list.push(attackOf(worth[0]));
     var st = x.whatif ? null : stopsOf(x);
+    if (!(st && st.facts.how === 'mate')) { var sb = stopsBoard(x); if (sb) st = sb; }
     var pr = protectsOf(x);
-    if (st && !(pr && st.takeSq && st.takeSq === pr.facts.target.sq)) list.push(st);
+    if (st && (st.facts.how === 'mate' || !(pr && st.takeSq && st.takeSq === pr.facts.target.sq))) list.push(st);
     if (pr) list.push(pr);
     if (mf.castle) {
       var rank = mover === 'w' ? '1' : '8';
@@ -14816,10 +14882,45 @@ exports.xoroshiro128 = xoroshiro128;
       if (x.term === 'stalemate') drawBox = stalemateBox(x.fen1, { you: you, part: 2, source: x.board1 }) || [];
       else drawBox = [{ id: 'plain.box.draw', facts: { how: x.term, you: you, part: 2, box: 'draw', claims: [{ type: 'board', test: 'draw', fen: x.fen0, move: x.move, how: x.term }] }, source: x.board1 }];
     }
-    if (!list.length && cands.length && !mf.capture) { var fb = attackOf(cands[0]); fb.facts.fallback = true; list.push(fb); }
+    var tm = x.theirs ? null : threatPart(x, 2);
+    if (!list.length && !tm && cands.length && !mf.capture) { var fb = attackOf(cands[0]); fb.facts.fallback = true; list.push(fb); }
+    var wn = whyNotPart(x);
+    if (!list.length && !tm && x.theirs) { var pf = plainFact(x, cands, wn.length > 0, attackOf); if (pf) list.push(pf); }
     var two = list.slice(0, 2);
     if (two.length === 2 && two[1].id === 'plain.evade' && list[2] && list[2].id === 'plain.checkedBy') two = [two[1], list[2]];
-    return two.concat(drawBox);
+    var pn = pinPart(x);
+    if (tm) { var tsq = tm.list[0].facts.move.slice(2, 4); two = two.filter(function (d) { return !(d.id === 'plain.attacks' && d.facts.target && d.facts.target.sq === tsq); }); }
+    if (tm && pn.length && two.length > 1) two = two.slice(0, 1);
+    return two.concat(tm ? tm.list : [], pn, drawBox, tm ? tm.box : [], wn);
+  }
+  function plainFact(x, cands, box, attackOf) {
+    var mf = x.mf, his = x.opp, ch0 = new RL.Chess(x.fen0), ch1 = new RL.Chess(x.fen1), p0 = ch0.get(mf.from);
+    if (p0 && p0.type !== 'k' && !mf.capture && !mf.promotion) {
+      var was = (ch0.attackers(mf.from, his) || []).slice(), now = ch1.attackers(mf.to, his) || [], pos = x.k.posFacts(x.fen0);
+      var here = pos ? pos.pieces.filter(function (q) { return q.sq === mf.from; })[0] : null;
+      if (was.length && !now.length && here && here.loose) {
+        var by = was.sort(cheaper(ch0))[0], bp = ch0.get(by);
+        return { id: 'plain.away', facts: { by: { color: his, type: bp.type, sq: by }, you: x.you, fact: true, claims: [{ type: 'board', test: 'away', fen: x.fen0, move: x.move, by: by }] }, source: x.board0 };
+      }
+    }
+    if (mf.capture && !box) return null;
+    if (cands.length) { var at = attackOf(cands[0]); at.facts.fallback = true; at.facts.fact = true; return at; }
+    var ds = x.k.directDefends(x.fen0, mf).filter(function (p) { return p.type !== 'k' && (ch1.attackers(p.sq, x.mover) || []).indexOf(mf.to) >= 0; });
+    if (!ds.length) return stepsOf(x, ch1);
+    var hit = function (p) { return (ch1.attackers(p.sq, his) || []).length ? 1 : 0; };
+    var d = ds.sort(function (a, b) { return hit(b) - hit(a) || VALUE[b.type] - VALUE[a.type] || bySquare(a.sq, b.sq); })[0];
+    return { id: 'plain.protects', facts: { target: { type: d.type, sq: d.sq, color: x.mover }, you: x.you, fallback: true, fact: true,
+      claims: [{ type: 'board', test: 'defends', fen: x.fen1, square: mf.to, target: d.sq }] }, source: x.board0 };
+  }
+  function stepsOf(x, ch1) {
+    var mf = x.mf, c = x.mover;
+    if (mf.piece !== 'p' || mf.promotion) return null;
+    var f = FILES.indexOf(mf.to.charAt(0)), r = +mf.to.charAt(1), n = c === 'w' ? 8 - r : r - 1, up = c === 'w' ? 1 : -1;
+    if (n < 1 || n > 4) return null;
+    for (var y = r + up; y >= 1 && y <= 8; y += up) {
+      for (var a = Math.max(0, f - 1); a <= Math.min(7, f + 1); a++) { var q = ch1.get(FILES.charAt(a) + y); if (q && q.type === 'p' && q.color !== c) return null; }
+    }
+    return { id: 'plain.steps', facts: { piece: { color: c, type: 'p', sq: mf.to }, n: n, you: x.you, fact: true, claims: [{ type: 'board', test: 'steps', fen: x.fen1, square: mf.to, n: n }] }, source: x.board1 };
   }
   function winsHowOf(x, prefix, fen, type, plyFen, plyPre, part, source) {
     if (!prefix || prefix.length < 2) return null;
@@ -14877,7 +14978,7 @@ exports.xoroshiro128 = xoroshiro128;
       try { ny = play(nf, t.move); } catch (e) { ny = null; }
       if (ny && ny.chess.isCheckmate()) {
         var dn = describe(nf, t.move);
-        f.fen = nf; f.move = t.move; f.mate1 = { color: dn.color, type: dn.piece, sq: dn.from, to: dn.to };
+        f.fen = nf; f.move = t.move; f.mate1 = { color: dn.color, type: dn.piece, sq: dn.from, to: dn.to, promo: dn.promotion || undefined };
         f.claims.push({ type: 'board', test: 'mate', fen: nf, move: t.move });
       }
     }
@@ -14945,7 +15046,7 @@ exports.xoroshiro128 = xoroshiro128;
     var box3 = [];
     var m1 = matesInOne(x.fen1);
     if (m1.length) {
-      var mm = m1.indexOf(x.named) >= 0 ? x.named : m1[0], a1 = play(x.fen1, mm);
+      var mm = m1.indexOf(x.named) >= 0 ? x.named : m1[0].length > 4 ? pickMate(m1) : m1[0], a1 = play(x.fen1, mm);
       list.push({ id: 'plain.mateMove', facts: { fen: x.fen1, move: mm, you: you, claims: [{ type: 'board', test: 'mate', fen: x.fen1, move: mm }],
         arrow: arrowOf(mm, 'refute'), line: mm === x.named ? played : mateLineIn(x, 'mate', x.fen0, [x.move, mm]) }, source: x.board1 });
       box3 = a1 ? mateBox(a1.fen, { you: you, part: 3, box: 'why', source: k.boardSource(a1.fen) }) || [] : [];
@@ -15248,10 +15349,48 @@ exports.xoroshiro128 = xoroshiro128;
     }
     var p4 = [], named = [];
     p3.forEach(function (d) { if (d.facts.take) named.push(d.facts.take.sq); });
-    var yb = mateAgainst ? null : yourBest(x, p3);
+    var yb = mateAgainst ? null : yourBest(x, p3), gv = null;
     if (yb) { p4 = yb; info.part4 = 'yours'; }
+    else if (!mateAgainst) { gv = gaveAway(x); if (gv) p4 = gv; }
+    if (!mateAgainst && !p3.some(function (d) { return d.id === 'plain.wants' && d.facts.how === 'mate'; })) {
+      var tb = threatPart(x, 3);
+      if (tb) p3 = tb.list.concat(p3.filter(function (d) { return d.id !== 'plain.calm'; }), tb.box);
+      else { var wq = wantsQueen(x); if (wq) p3 = [wq].concat(p3.filter(function (d) { return d.id !== 'plain.calm'; })); }
+    }
     var open3 = p3.filter(function (d) { return !d.facts.box; });
-    return { p3: open3.slice(0, mateAgainst ? 6 : 3).concat(p3.filter(function (d) { return !!d.facts.box; })), p4: p4, case4: yb ? 'yours' : 'none', named: named, mateAgainst: mateAgainst };
+    return { p3: open3.slice(0, mateAgainst ? 6 : 3).concat(p3.filter(function (d) { return !!d.facts.box; })), p4: p4, case4: yb ? 'yours' : gv ? 'gave' : 'none', named: named, mateAgainst: mateAgainst };
+  }
+  function wantsQueen(x) {
+    var c = x.mover, nf = nullOf(x.fen1, c), mf = x.mf;
+    if (!nf || !mf) return null;
+    var from = [];
+    if (mf.piece === 'p' && !mf.promotion && mf.to.charAt(1) === (c === 'w' ? '7' : '2')) from.push(mf.to);
+    var t = null;
+    try { t = x.c.threatMine ? x.c.threatMine() : null; } catch (e) { t = null; }
+    if (t && t.threat && typeof t.move === 'string' && t.move.length === 5) from.push(t.move.slice(0, 2));
+    for (var i = 0; i < from.length; i++) {
+      var ms = legalOf(nf).filter(function (u) { return u.slice(0, 2) === from[i] && u.charAt(4) === 'q'; })
+        .sort(function (a, b) { return (a.charAt(0) === a.charAt(2) ? 0 : 1) - (b.charAt(0) === b.charAt(2) ? 0 : 1) || (a < b ? -1 : 1); });
+      if (ms.length) {
+        return { id: 'plain.wantsQueen', facts: { fen: nf, move: ms[0], by: c, you: x.you, claims: [{ type: 'board', test: 'promotes', fen: nf, move: ms[0], piece: 'q' }], arrow: arrowOf(ms[0], 'threat') },
+          source: x.k.boardSource(nf) };
+      }
+    }
+    return null;
+  }
+  function gaveAway(x) {
+    var A = x.A, k = x.k;
+    if (!x.bad || !A || !A.lv) return null;
+    var dl = null;
+    try { dl = k.levels(k.deepOf(x.c.after)); } catch (e) { dl = null; }
+    var firsts = A.lv.L.concat(dl ? dl.L : []).map(function (ls) { return ls && ls[0] ? pvOf(ls[0])[0] : null; });
+    var u = firsts[1], t = u ? takenBy(x.fen1, u) : null;
+    if (!t || t.color !== x.mover || !/^[nbrq]$/.test(t.type) || !freeAfter(x.fen1, u)) return null;
+    if (!firsts.every(function (m) { var q = m ? takenBy(x.fen1, m) : null; return !!q && q.sq === t.sq; })) return null;
+    var claims = [{ type: 'board', test: 'capture', fen: x.fen1, move: u, square: t.sq, piece: t.type }, { type: 'board', test: 'free', fen: x.fen1, move: u, square: t.sq }];
+    var src = x.k.engineSource(x.c.after.main, A.lv, [u], 'main'), hold = x.hold || undefined;
+    return [{ id: 'plain.canTake', facts: { piece: { color: t.color, type: t.type, sq: t.sq }, you: x.you, hold: hold, claims: claims }, source: src },
+      { id: 'plain.canTakeWhy', facts: { piece: { color: t.color, type: t.type, sq: t.sq }, you: x.you, hold: hold, claims: [claims[1]] }, source: x.board1 }];
   }
   function yourBest(x, p3) {
     var A = x.A, bm = x.named;
@@ -15280,7 +15419,7 @@ exports.xoroshiro128 = xoroshiro128;
     if (!m1.length || m1.indexOf(x.move) >= 0) return null;
     if (!ended && bm && B.tier.length === 1 && m1.indexOf(bm) >= 0) return null;
     var firsts = B.lv.L.map(function (ls) { return ls && ls[0] ? pvOf(ls[0])[0] : null; });
-    var mm = firsts[0] && firsts[0] === firsts[1] && m1.indexOf(firsts[0]) >= 0 ? firsts[0] : m1.slice().sort()[0];
+    var mm = firsts[0] && firsts[0] === firsts[1] && m1.indexOf(firsts[0]) >= 0 ? firsts[0] : pickMate(m1);
     var rs = reasons(x, { fen: x.fen0, side: x.mover, opp: x.opp, move: mm, lines: [[mm], [mm]], pos: 'before', lv: B.lv, res: x.c.before.main, deep: null,
       prefix: null, lineId: 'mate-best' }, 2);
     if (!rs.length || !rs[0].facts.mateReason) return null;
@@ -15682,6 +15821,336 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function commonLen(lines) { var a = lines[0], z = lines[1], i = 0; while (i < Math.min(a.length, z.length) && a[i] === z[i]) i++; return i; }
 
+  function nullOf(fen, c) {
+    var bits = String(fen).trim().split(/\s+/);
+    if (bits.length < 4) return null;
+    bits[1] = c; bits[3] = '-';
+    var f = bits.join(' '), ch;
+    try { ch = new RL.Chess(f); } catch (e) { return null; }
+    var k = kingOf(ch, other(c));
+    if (!k || (ch.attackers(k, c) || []).length) return null;
+    return f;
+  }
+  function pseudoAfter(fen, from, to, promo) {
+    var ch = new RL.Chess(fen), p = ch.get(from);
+    if (!p) return null;
+    ch.remove(from); ch.remove(to);
+    ch.put({ type: promo || p.type, color: p.color }, to);
+    return ch;
+  }
+  function legalIn(x, fen) {
+    var m = x.m114 || (x.m114 = {});
+    var L = m.legal || (m.legal = {});
+    if (!L[fen]) L[fen] = legalOf(fen);
+    return L[fen];
+  }
+  function refusedWhy(x, fen, uci, checked) {
+    var ch = new RL.Chess(fen), c = ch.turn(), from = uci.slice(0, 2), to = uci.slice(2, 4), chk = ch.inCheck();
+    if (chk && !checked) return null;
+    var p = ch.get(from), t = ch.get(to);
+    if (!p || p.color !== c || !t || t.color === c || t.type === 'k') return null;
+    if ((ch.attackers(to, c) || []).indexOf(from) < 0) return null;
+    if (legalIn(x, fen).indexOf(uci) >= 0) return null;
+    var y = pseudoAfter(fen, from, to, uci.length > 4 ? uci.charAt(4) : null);
+    if (!y) return null;
+    var K = p.type === 'k' ? to : kingOf(y, c);
+    if (!K) return null;
+    var by = (y.attackers(K, other(c)) || []).slice(), still = false;
+    if (chk) {
+      var K0 = kingOf(ch, c), was = K0 ? ch.attackers(K0, other(c)) || [] : [], fresh = by.filter(function (s) { return was.indexOf(s) < 0; });
+      if (fresh.length) by = fresh; else still = by.length > 0;
+    }
+    if (!by.length) return null;
+    by.sort(cheaper(y));
+    var kind = p.type === 'k' ? 'king' : 'pin';
+    var claim = kind === 'king' ? { type: 'board', test: 'kingTake', fen: fen, move: uci, by: by[0] } : { type: 'board', test: 'pinnedTake', fen: fen, move: uci, by: by[0], king: K };
+    if (still) claim.still = true;
+    return { kind: kind, by: by[0], byPiece: { color: other(c), type: y.get(by[0]).type, sq: by[0] }, king: K, still: still, claim: claim };
+  }
+  function hisHit(x, fen, uci) {
+    if (!x.hold || sideOf(fen) !== x.you) return false;
+    var m = x.m114 || (x.m114 = {});
+    if (!m.his) {
+      var res = x.c.after && x.c.after.main, ms = null, names = [];
+      if (res && res.byDepth) {
+        ms = [];
+        Object.keys(res.byDepth).forEach(function (d) { (res.byDepth[d] || []).forEach(function (l) { var u = pvOf(l)[0]; if (u && ms.indexOf(u) < 0) ms.push(u); }); });
+        ms.forEach(function (u) { var s = RL.notation.san(x.fen1, u); if (s) names.push(s); });
+      }
+      m.his = { moves: ms, names: names };
+    }
+    if (!m.his.moves) return true;
+    if (m.his.moves.indexOf(uci) >= 0) return true;
+    var s = RL.notation.san(fen, uci);
+    return !!s && m.his.names.indexOf(s) >= 0;
+  }
+  function threatPart(x, part) {
+    var m = x.m114 || (x.m114 = {});
+    if (m.threat !== undefined) return m.threat;
+    m.threat = null;
+    if (x.term) return null;
+    var c = x.mover, nf = nullOf(x.fen1, c);
+    if (!nf) return null;
+    var ms = matesInOne(nf).filter(function (u) { return u.length === 4; });
+    if (!ms.length || matesInOne(x.fen0).length) return null;
+    var t = null;
+    try { t = x.c.threatMine ? x.c.threatMine() : null; } catch (e) { t = null; }
+    var mv = t && t.move && ms.indexOf(t.move) >= 0 ? t.move : ms.slice().sort()[0];
+    var a = play(nf, mv);
+    if (!a) return null;
+    var tl = x.b.lines.filter(function (l) { return l.id === 'threat'; })[0];
+    var lid = tl && tl.moves && tl.moves[0] === mv ? 'threat' : lineIn(x, 'mate-threat', nf, [mv], 'threat');
+    var claims = [{ type: 'board', test: 'mate', fen: nf, move: mv }, { type: 'board', test: 'noMate', fen: x.fen0 }, { type: 'threat', pos: 'null-after', side: c, move: mv, mate: true }];
+    var d = { id: 'plain.threatMate', facts: { fen: nf, move: mv, by: c, you: x.you, part: part, claims: claims, arrow: arrowOf(mv, c === x.you ? 'later' : 'threat'), line: lid },
+      source: x.k.boardSource(nf) };
+    var box = mateBox(a.fen, { you: x.you, part: part, box: 'why-threat', source: x.k.boardSource(a.fen) }) || [];
+    box.forEach(function (bd) { bd.facts.threatBox = true; });
+    x.info.mates.push({ row: c === x.you ? 'his threat of mate (1.1.4)' : 'their threat of mate (1.1.4)', how: 'board' });
+    m.threat = { list: [d], box: box };
+    return m.threat;
+  }
+  function stopsBoard(x) {
+    var m = x.m114 || (x.m114 = {});
+    if (m.stops !== undefined) return m.stops;
+    m.stops = null;
+    if (x.term) return null;
+    var o = x.opp, nf = nullOf(x.fen0, o);
+    if (!nf) return null;
+    var ms = matesInOne(nf);
+    if (!ms.length || matesInOne(x.fen1).length) return null;
+    var t = null;
+    try { t = x.c.threatOpp ? x.c.threatOpp() : null; } catch (e) { t = null; }
+    var mv = pickMate(ms, t && t.move ? t.move : null);
+    var dn = describe(nf, mv);
+    var f = { opp: o, you: x.you, how: 'mate', fen: nf, move: mv, mate1: { color: dn.color, type: dn.piece, sq: dn.from, to: dn.to, promo: dn.promotion || undefined }, board: true,
+      claims: [{ type: 'board', test: 'mate', fen: nf, move: mv }, { type: 'board', test: 'noMate', fen: x.fen1 }] };
+    if (hisHit(x, nf, mv)) f.hold = true;
+    m.stops = { id: 'plain.stops', facts: f, source: x.board0, takeSq: null };
+    return m.stops;
+  }
+  function pinPart(x) {
+    var m = x.m114 || (x.m114 = {});
+    if (m.pin !== undefined) return m.pin;
+    m.pin = [];
+    if (x.term || !RL.facts || typeof RL.facts.pins !== 'function' || !x.mf) return m.pin;
+    var c = x.mover, o = other(c), fen1 = x.fen1, mf = x.mf;
+    var ch1 = new RL.Chess(fen1), ch0 = new RL.Chess(x.fen0);
+    if (ch1.inCheck()) return m.pin;
+    var colorOf = function (ch, sq) { var p = ch.get(sq); return p ? p.color : null; };
+    var key = function (p) { return p.pinner + p.pinned + p.behind; };
+    var was = {};
+    (RL.facts.pins(x.fen0) || []).forEach(function (p) { if (p.absolute && colorOf(ch0, p.pinner) === c && colorOf(ch0, p.pinned) === o) was[key(p)] = true; });
+    var pins = (RL.facts.pins(fen1) || []).filter(function (p) { return p.absolute && colorOf(ch1, p.pinner) === c && colorOf(ch1, p.pinned) === o; });
+    var attacked = (mf.newAttacks || []).map(function (p) { return p.sq; });
+    var best = null, rank = function (r) { return r.uses && r.take ? 0 : r.uses ? 1 : r.take ? 2 : 3; };
+    pins.forEach(function (p) {
+      var made = !was[key(p)], pin = ch1.get(p.pinned), takes = [];
+      ch1.board().forEach(function (row) {
+        row.forEach(function (q) {
+          if (!q || q.color !== c || q.type === 'k') return;
+          if ((ch1.attackers(q.square, o) || []).indexOf(p.pinned) < 0) return;
+          var promo = pin.type === 'p' && /[18]$/.test(q.square) ? 'q' : '';
+          var why = refusedWhy(x, fen1, p.pinned + q.square + promo);
+          if (why && why.kind === 'pin' && why.by === p.pinner) takes.push({ q: q, why: why, uci: p.pinned + q.square + promo });
+        });
+      });
+      takes.sort(function (a, z) { return (z.q.square === mf.to) - (a.q.square === mf.to) || VALUE[z.q.type] - VALUE[a.q.type] || bySquare(a.q.square, z.q.square); });
+      var stuck = ch1._moves({ legal: false, square: p.pinned }).length > 0 && ch1.moves({ square: p.pinned }).length === 0;
+      var r = null;
+      if (!made && takes.length && takes[0].q.square === mf.to) r = { uses: true, take: takes[0], p: p };
+      else if (!made && stuck && attacked.indexOf(p.pinned) >= 0) r = { uses: true, p: p };
+      else if (made && takes.length) r = { take: takes[0], p: p };
+      else if (made && stuck) r = { p: p };
+      if (r && (!best || rank(r) < rank(best))) best = r;
+    });
+    if (!best) return m.pin;
+    var pp = best.p, pc = ch1.get(pp.pinned), by = ch1.get(pp.pinner);
+    var piece = { color: o, type: pc.type, sq: pp.pinned }, byP = { color: c, type: by.type, sq: pp.pinner };
+    var claim = best.take ? best.take.why.claim : { type: 'board', test: 'pinnedStuck', fen: fen1, square: pp.pinned, by: pp.pinner, king: pp.behind };
+    var src = x.board1, out = [];
+    if (best.take) out.push({ id: 'plain.cannotTake', facts: { piece: piece, target: { color: c, type: best.take.q.type, sq: best.take.q.square }, you: x.you, part: 2, pin: best.uses ? 'uses' : 'makes', claims: [claim] }, source: src });
+    else out.push({ id: 'plain.cannotMove', facts: { piece: piece, you: x.you, part: 2, pin: best.uses ? 'uses' : 'makes', claims: [claim] }, source: src });
+    out.push({ id: 'plain.cannotWhy', facts: { king: o, by: byP, you: x.you, part: 2, claims: [claim] }, source: src });
+    m.pin = out;
+    return out;
+  }
+  function pastOf(state) {
+    var ms = state && Array.isArray(state.moves) ? state.moves : [];
+    if (!ms.length || typeof state.fen !== 'string') return undefined;
+    try {
+      var n = Math.max(0, ms.length - 2), ch = new RL.Chess(state.fen);
+      for (var i = 0; i < n; i++) if (!RL.notation.play(ch, ms[i])) return undefined;
+      return { fen: ch.fen(), moves: ms.slice(n) };
+    } catch (e) { return undefined; }
+  }
+  function pastIn(x) {
+    var m = x.m114 || (x.m114 = {});
+    if (m.past !== undefined) return m.past;
+    var read = function (fen, ms) {
+      if (typeof fen !== 'string' || !Array.isArray(ms) || !ms.length) return null;
+      try {
+        var ch = new RL.Chess(fen), z = null, y = null;
+        for (var i = 0; i < ms.length; i++) {
+          var f = ch.fen(), mv = RL.notation.play(ch, ms[i]);
+          if (!mv) return null;
+          y = z;
+          z = { fen: f, uci: String(ms[i]), mv: mv };
+        }
+        if (ch.fen().split(' ').slice(0, 2).join(' ') !== String(x.fen0).split(' ').slice(0, 2).join(' ') || z.mv.color !== x.opp) return null;
+        return { last: z.uci, to: z.mv.to, from: z.fen, took: z.mv.captured || null, prior: y ? y.fen : null };
+      } catch (e) { return null; }
+    };
+    var g = x.b && x.b.opts ? x.b.opts.past : null, b = x.c && x.c.before;
+    m.past = (g && typeof g === 'object' ? read(g.fen, g.moves) : null) || (b ? read(b.start, b.moves) : null);
+    return m.past;
+  }
+  function whyNotPart(x) {
+    var m = x.m114 || (x.m114 = {});
+    if (m.whyNot !== undefined) return m.whyNot;
+    m.whyNot = [];
+    if (x.term || x.whatif || !x.theirs) return m.whyNot;
+    var mover = x.mover, his = x.opp, fen0 = x.fen0;
+    var ch0 = new RL.Chess(fen0), checked = ch0.inCheck(), legal = legalIn(x, fen0), took = takenBy(fen0, x.move), past = pastIn(x);
+    var takesOf = function (sq) {
+      var p = ch0.get(sq);
+      return (ch0.attackers(sq, mover) || []).map(function (s) {
+        var q = ch0.get(s), promo = q.type === 'p' && /[18]$/.test(sq) ? 'q' : '';
+        return { u: s + sq + promo, from: s, to: sq, taker: { color: mover, type: q.type, sq: s }, target: { color: his, type: p.type, sq: sq } };
+      }).filter(function (c) { return c.u.slice(0, 4) !== x.move.slice(0, 4); });
+    };
+    var near = function (a, z) {
+      return (a.taker.type === 'k' ? 1 : 0) - (z.taker.type === 'k' ? 1 : 0) || VALUE[a.taker.type] - VALUE[z.taker.type] || bySquare(a.from, z.from) || bySquare(a.to, z.to);
+    };
+    var out = [], tail = [], said = 0, rules = {}, forbid = {};
+    var before = function (cd, by, answer) {
+      if (!past || !past.prior || sideOf(past.prior) !== mover) return false;
+      if (by) { var w0 = refusedWhy({}, past.prior, cd.u); return !!w0 && w0.by === by; }
+      var a0 = play(past.prior, cd.u);
+      if (!a0 || !a0.m.captured || a0.m.captured !== cd.target.type || a0.m.piece !== cd.taker.type) return false;
+      var d0 = describe(a0.fen, answer.move), t0 = d0 && d0.captured ? takenBy(a0.fen, answer.move) : null;
+      return !!d0 && (answer.mate ? !!d0.mate : !!t0 && t0.type === answer.takes);
+    };
+    var say = function (cd, o) {
+      var ds = null, bx = [];
+      if (legal.indexOf(cd.u) < 0) {
+        var w = refusedWhy(x, fen0, cd.u, o.checked);
+        if (!w || (o.fresh && before(cd, w.by, null)) || forbid[w.by]) return false;
+        forbid[w.by] = true;
+        ds = [{ id: 'plain.cannotTake', facts: { piece: cd.taker, target: cd.target, you: x.you, why: w.kind, claims: [w.claim] }, source: x.board0 },
+          { id: 'plain.cannotWhy', facts: { king: mover, by: w.byPiece, target: cd.target, still: w.still || undefined, you: x.you,
+            claims: w.byPiece.type === 'k' ? [w.claim, { type: 'board', test: 'defends', fen: fen0, square: w.by, target: cd.target.sq }] : [w.claim] }, source: x.board0 }];
+        rules[w.byPiece.type === 'k' ? 'kings' : 'check'] = cd.u;
+      } else {
+        if (o.not) return false;
+        var lo = losesOf(x, cd, said, !!o.mateOnly, m.whyMate);
+        if (!lo || (o.fresh && before(cd, null, lo.answer))) return false;
+        if (lo.mate) m.whyMate = true;
+        ds = lo.list; bx = lo.box;
+      }
+      ds.forEach(function (d) { d.facts.part = 2; d.facts.whyNot = true; d.facts.box = 'why-not'; d.facts.notTaken = cd.target; out.push(d); });
+      bx.forEach(function (d) { d.facts.part = 2; d.facts.whyNot = true; tail.push(d); });
+      said++;
+      return true;
+    };
+    var last = past && x.move.slice(2, 4) !== past.to ? ch0.get(past.to) : null;
+    if (last && last.color === his && last.type !== 'k') {
+      var asMuch = !!took && VALUE[took.type] >= VALUE[last.type];
+      takesOf(past.to).sort(near).forEach(function (cd) { if (said < 2) say(cd, { checked: true, mateOnly: checked, not: asMuch }); });
+    }
+    if (!said && !checked && legal.length > 1) {
+      var cands = [];
+      ch0.board().forEach(function (row) {
+        row.forEach(function (p) {
+          if (!p || p.color !== his || p.type === 'k' || (past && p.square === past.to)) return;
+          if (took && VALUE[took.type] >= VALUE[p.type]) return;
+          var open = !(ch0.attackers(p.square, his) || []).length;
+          takesOf(p.square).forEach(function (cd) {
+            if (open || (cd.taker.type !== 'k' && VALUE[p.type] > VALUE[cd.taker.type])) cands.push(cd);
+          });
+        });
+      });
+      cands.sort(function (a, z) { return VALUE[z.target.type] - VALUE[a.target.type] || near(a, z); });
+      for (var i = 0; i < cands.length && i < 8 && !said; i++) say(cands[i], { fresh: true });
+    }
+    ['check', 'kings'].forEach(function (how) {
+      if (!rules[how]) return;
+      out.push({ id: 'plain.cannotRule', facts: { how: how, you: x.you, part: 2, whyNot: true, box: 'why-not', notTaken: out[0].facts.notTaken, claims: [{ type: 'board', test: 'illegal', fen: fen0, move: rules[how] }] }, source: x.board0 });
+    });
+    if (said) x.info.whyNot = out.map(function (d) { return d.id + (d.id === 'plain.cannotTake' ? ':' + d.facts.why : ''); });
+    m.whyNot = out.concat(tail);
+    return m.whyNot;
+  }
+  var LOST_TAKE = 25;
+  function losesOf(x, cd, n, mateOnly, mated) {
+    var fen0 = x.fen0, k = x.k, mover = x.mover;
+    if (cd.u.length > 4) return null;
+    if (x.m114.nowMate === undefined) x.m114.nowMate = matesInOne(x.fen1).length > 0;
+    if (x.m114.nowMate) return null;
+    var a = play(fen0, cd.u);
+    if (!a) return null;
+    var lineAt = function (lv) {
+      if (!lv) return null;
+      var l0 = lineFor(lv.L[0], cd.u), l1 = lineFor(lv.L[1], cd.u);
+      return l0 && l1 ? [l0, l1] : null;
+    };
+    var B = x.B && x.B.lv ? x.B.lv : null, T = null;
+    try { T = k.levels(x.c.before && x.c.before.tactics); } catch (e) { T = null; }
+    var ls = lineAt(B), from = 'main';
+    if (!ls) { ls = lineAt(T); from = 'tactics'; }
+    var R = null, mate = false, claims2 = [], src = x.board0, tk = null;
+    var m1 = matesInOne(a.fen);
+    if (m1.length) {
+      if (mated) return null;
+      var lr = ls && pvOf(ls[1])[1];
+      R = pickMate(m1, lr);
+      mate = true;
+      claims2.push({ type: 'board', test: 'mate', fen: a.fen, move: R });
+    } else {
+      if (mateOnly || x.bad || !ls || !B) return null;
+      var p0 = pvOf(ls[0]), p1 = pvOf(ls[1]);
+      if (p0.length < 2 || p1.length < 2 || p0[1] !== p1[1]) return null;
+      R = p0[1];
+      var b2 = play(a.fen, R);
+      if (!b2 || !b2.m.captured || b2.m.promotion || (b2.m.isEnPassant && b2.m.isEnPassant())) return null;
+      if (matFor(b2.fen, mover) - matFor(fen0, mover) > -2) return null;
+      var bad = tune('mark_good', 7), bw = RL.marks.win(scoreOf(B.L[1][0])), lostNow = bw < LOST_TAKE;
+      for (var i = 0; i < 2; i++) {
+        var l = ls[i], s = scoreOf(l);
+        if (isMate(s) && s.mate > 0) return null;
+        var kk = k.keptOn(fen0, pvOf(l), mover, SETTLE);
+        if (kk === null || kk > -2) return null;
+        if (!lostNow && bw - RL.marks.win(s) < bad) return null;
+      }
+      var dl = null;
+      try { dl = k.levels(k.deepOf(x.c.before)); } catch (e) { dl = null; }
+      if (dl) {
+        for (var j = 0; j < 2; j++) {
+          var dlj = lineFor(dl.L[j], cd.u);
+          if (!dlj) continue;
+          var dk = k.keptOn(fen0, pvOf(dlj), mover, SETTLE);
+          if (pvOf(dlj)[1] !== R || dk === null || dk > -2 || (isMate(scoreOf(dlj)) && scoreOf(dlj).mate > 0)) return null;
+        }
+      }
+      tk = takenBy(a.fen, R);
+      claims2.push({ type: 'board', test: 'capture', fen: a.fen, move: R, square: tk.sq, piece: tk.type },
+        { type: 'ply', pos: 'line', fen: fen0, line: [cd.u, R], i: 1, move: R });
+      if (!lostNow) claims2.push({ type: 'mark-other', pos: 'before', move: cd.u, marks: ['Mistake', 'Blunder'] });
+      src = from === 'main' ? k.engineSource(x.c.before.main, B, [cd.u, R], 'main') : k.engineSource(x.c.before.tactics, T, [cd.u, R], 'tactics');
+    }
+    var hold = hisHit(x, a.fen, R);
+    var lid = lineIn(x, 'why-not-' + (n + 1), fen0, [cd.u, R], 'refute', hold);
+    var list = [{ id: 'plain.couldTake', facts: { fen: fen0, move: cd.u, you: x.you, line: lid, hold: hold || undefined,
+      claims: [{ type: 'board', test: 'capture', fen: fen0, move: cd.u, square: cd.target.sq, piece: cd.target.type }] }, source: x.board0 },
+    { id: 'plain.thenWould', facts: { fen: a.fen, move: R, you: x.you, line: lid, hold: hold || undefined, loses: mate ? 'mate' : from, claims: claims2 }, source: src }];
+    var box = [];
+    if (mate) {
+      var y = play(a.fen, R);
+      box = y ? mateBox(y.fen, { you: x.you, part: 2, box: 'why-threat', hold: hold, source: k.boardSource(y.fen) }) || [] : [];
+      if (!box.length) return null;
+    }
+    return { list: list, box: box, mate: mate, answer: { move: R, mate: mate, takes: mate ? null : tk.type } };
+  }
+
   function part9(x) {
     var out = [], mk = x.mk, k = x.k;
     if (!mk || !mk.label) return out;
@@ -15747,8 +16216,10 @@ exports.xoroshiro128 = xoroshiro128;
 
   register();
   RL.plain = { move: move, add: add, WORDS: WORDS, PART_OF: PART_OF, T: TPL, register: register, mateWhy: mateWhy, stalemateWhy: stalemateWhy,
+    pastOf: pastOf,
     parts: { freeAfter: freeAfter, safeOn: safeOn, nothingFree: nothingFree, develops: develops, leavesCorner: leavesCorner, matesInOne: matesInOne,
-      takenBy: takenBy, simpleGain: simpleGain, mateBox: mateBox, stalemateBox: stalemateBox, boardMate: boardMate, mateAfterAll: mateAfterAll, shelterOf: shelterOf } };
+      takenBy: takenBy, simpleGain: simpleGain, mateBox: mateBox, stalemateBox: stalemateBox, boardMate: boardMate, mateAfterAll: mateAfterAll, shelterOf: shelterOf,
+      nullOf: nullOf, pickMate: pickMate, refused: function (fen, uci, checked) { return refusedWhy({}, fen, uci, !!checked); } } };
 })(window.RL = window.RL || {});
 ;
 (function (RL) {
@@ -16172,9 +16643,20 @@ exports.xoroshiro128 = xoroshiro128;
   var PROPER = /^(White|Black|You|Your|K|Q|R|B|N|I)\b/;
   var OPEN = 4;
   var HELD_WORDS = 'Look for your best move first. Then press Show me.';
+  var WAIT_WORDS = 'Look for your best move first. The coach shows it when the puzzle is over.';
   var SEE_WORDS = 'See it on the board';
   function sideWords(c) { return 'You play ' + sideName(c) + '.'; }
-  var BOX_HEADS = { why: 'Why is it checkmate?', 'why-threat': 'Why would it be checkmate?', draw: 'Why is it a draw?' };
+  var BOX_HEADS = { why: 'Why is it checkmate?', 'why-threat': 'Why would it be checkmate?', draw: 'Why is it a draw?', 'why-not': 'Why did Black not take?' };
+  var PIECE_WORDS = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  function boxHead(box, ex, f) {
+    if (box !== 'why-not') return BOX_HEADS[box];
+    var m = isObj(ex) && (ex.mover === 'w' || ex.mover === 'b') ? ex.mover : null;
+    var y = isObj(ex) && (ex.you === 'w' || ex.you === 'b') ? ex.you : null;
+    if (!m) return BOX_HEADS[box];
+    var t = isObj(f) && isObj(f.notTaken) ? f.notTaken : null, what = '';
+    if (t && has(PIECE_WORDS, t.type) && typeof t.sq === 'string') what = ' ' + (y && t.color === y ? 'your' : sideName(t.color) + '\'s') + ' ' + PIECE_WORDS[t.type] + ' on ' + t.sq;
+    return 'Why did ' + (y && m === y ? 'you' : sideName(m)) + ' not take' + what + '?';
+  }
   var CORNER_WORDS = 'The red corners show the squares the king cannot use.';
   function cornerWords(mated, you) {
     if (mated !== 'w' && mated !== 'b') return CORNER_WORDS;
@@ -16184,7 +16666,8 @@ exports.xoroshiro128 = xoroshiro128;
   var LAST_WORDS = 'That is the last move the coach shows here.';
   var STEP_WORDS = { prev: 'Move back', next: 'Next move' };
   var PANEL_WORDS = ('if end line board before press tap see look show me another follow try more other player thinks plan new words numbers ' +
-    'hide some waits wait lands says would happen played pieces red corners squares use last shows here why').split(' ');
+    'hide some waits wait lands says would happen played pieces red corners squares use last shows here why ' +
+    'when puzzle over until did').split(' ');
 
   var page = { more: false, listeners: [] };
   function setPageMore(open) {
@@ -16341,9 +16824,11 @@ exports.xoroshiro128 = xoroshiro128;
     if (i === 1 && (kind === 'best' || kind === 'good')) return kind;
     return 'later';
   }
-  function stepArrows(line, steps, k, own) {
+  function stepArrows(line, steps, k, own, said) {
     var s = steps && steps[k - 1];
     if (!s) return [];
+    var n = (said || []).filter(function (a) { return isObj(a) && a.line === (line && line.id) && a.from === s.from && a.to === s.to && KINDS[a.kind]; })[0];
+    if (n) return [{ from: s.from, to: s.to, kind: n.kind }];
     var kind = line && Array.isArray(line.kinds) && KINDS[line.kinds[k - 1]] ? line.kinds[k - 1] : null;
     if (!kind) {
       var o = (own || []).filter(function (a) { return isObj(a) && a.from === s.from && a.to === s.to && KINDS[a.kind]; })[0];
@@ -16476,9 +16961,9 @@ exports.xoroshiro128 = xoroshiro128;
     if (!y && isObj(ex) && (ex.mover === 'w' || ex.mover === 'b')) y = ex.mover;
     return sideName(otherColour(y || 'w'));
   }
-  function moreWords(ns, held) {
+  function moreWords(ns, held, wait) {
     var list = (ns || []).map(function (n) { var P = partOfN(n); return P && P.more ? P.more : null; }).filter(Boolean);
-    return 'More' + (held ? ' (some of it waits for your move)' : '') + ': ' + list.join(', ');
+    return 'More' + (held ? (wait ? ' (some of it waits until the puzzle is over)' : ' (some of it waits for your move)') : '') + ': ' + list.join(', ');
   }
   var HIDE_WORDS = 'Hide more';
 
@@ -16501,6 +16986,9 @@ exports.xoroshiro128 = xoroshiro128;
     'plain.mateCount': 'facts', 'plain.mateFirstIs': 'facts', 'plain.winsHow': 'facts',
     'plain.box.protect': 'facts', 'plain.box.noTake': 'facts', 'plain.box.noBlock': 'facts', 'plain.box.stuck': 'facts', 'plain.box.double': 'facts',
     'plain.box.keeps': 'facts', 'plain.box.own': 'facts', 'plain.box.draw': 'facts',
+    'plain.cannotTake': 'facts', 'plain.cannotMove': 'facts', 'plain.cannotWhy': 'facts', 'plain.couldTake': 'facts', 'plain.thenWould': 'facts',
+    'plain.threatMate': 'facts',
+    'plain.cannotRule': 'facts', 'plain.hadTo': 1, 'plain.back': 2, 'plain.away': 2, 'plain.steps': 2, 'plain.wantsQueen': 3, 'plain.canTake': 4, 'plain.canTakeWhy': 4,
     'sum.mark': 1, 'sum.markOnly': 1, 'wi.marked': 1,
     'sum.move': 2, 'sum.fork': 2, 'sum.takes': 2, 'sum.wins': 2, 'sum.mate': 2, 'sum.stalemate': 2, 'sum.drawn': 2, 'sum.forces': 2, 'sum.trade': 2,
     'sum.does': 2, 'sum.passed': 2, 'sum.stops': 2, 'sum.leaves': 2, 'wi.move': 2, 'text.idea': 2,
@@ -16682,7 +17170,7 @@ exports.xoroshiro128 = xoroshiro128;
     var openMore = o.more === undefined ? page.more : !!o.more;
     var mi = markInfo(ex && ex.mark);
     var out = { mode: mode, held: false, title: '', detail: '', mark: mi, side: 'mine', other: 'Black', plain: false, parts: [], more: null, box: null,
-      readFull: false, intro: null, waiting: [], terms: null };
+      readFull: false, intro: null, waiting: [], terms: null, wait: !!o.wait };
     if (!isObj(ex)) return out;
     out.side = o.whatIf ? 'whatif' : sideOfEx(ex);
     out.other = otherOf(ex, o.you);
@@ -16805,7 +17293,7 @@ exports.xoroshiro128 = xoroshiro128;
           kept.push(r);
         }
         var gk = r.from + '|' + r.section + '|' + (r.label || '') + (r.box ? '|box:' + r.box : '');
-        if (!cur || cur.key !== gk) { cur = { key: gk, section: r.section, label: r.label, from: r.from, rows: [], hidden: [], box: r.box || null, head: r.box ? BOX_HEADS[r.box] : null }; groups.push(cur); }
+        if (!cur || cur.key !== gk) { cur = { key: gk, section: r.section, label: r.label, from: r.from, rows: [], hidden: [], box: r.box || null, head: r.box ? boxHead(r.box, ex, r.s && r.s.facts) : null }; groups.push(cur); }
         if (waits) { cur.hidden.push(r); hidden.push(r); } else cur.rows.push(r);
       });
       groups = groups.filter(function (g) { return g.rows.length || g.hidden.length; });
@@ -16822,12 +17310,16 @@ exports.xoroshiro128 = xoroshiro128;
         groups.forEach(function (g) { if (g.label && labels.indexOf(g.label) < 0) labels.push(g.label); });
         if (labels.length === 1) { title = labels[0]; groups.forEach(function (g) { g.label = null; }); }
       }
-      var part = { n: P.n, title: title, open: P.n <= OPEN || openMore, groups: groups, box: null, mark: mark, lines: [] };
+      var part = { n: P.n, title: title, open: P.n <= OPEN || openMore, groups: groups, box: null, mark: mark, lines: [], ownLines: [] };
       part.markOnly = !!mark && (plain ? !groups.some(function (g) { return g.rows.some(function (r) { return r.markLine; }); }) : !groups.some(function (g) { return g.rows.length > 0; }));
       groups.forEach(function (g) {
+        g.lines = [];
         g.rows.forEach(function (r) {
           var f = r.s && r.s.facts, ref = f && f.line !== undefined && f.line !== null && r.from === 'plain' ? f.line : r.s ? r.s.line : undefined;
-          if (ref !== undefined && ref !== null && part.lines.indexOf(ref) < 0) part.lines.push(ref);
+          if (ref === undefined || ref === null) return;
+          if (part.lines.indexOf(ref) < 0) part.lines.push(ref);
+          if (g.lines.indexOf(ref) < 0) g.lines.push(ref);
+          if (!g.box && part.ownLines.indexOf(ref) < 0) part.ownLines.push(ref);
         });
       });
       var heldLine = holding && P.n <= OPEN && part.lines.some(function (ref) {
@@ -16840,7 +17332,7 @@ exports.xoroshiro128 = xoroshiro128;
     var host = null;
     if (waiting.length) {
       host = waiting.filter(function (p) { return p.n <= OPEN; })[0] || waiting[0];
-      host.box = HELD_WORDS;
+      host.box = o.wait ? WAIT_WORDS : HELD_WORDS;
       var gone = waiting.filter(function (p) { return p !== host && !p.mark && !p.groups.some(function (g) { return g.rows.length > 0 || g.terms; }); });
       out.parts = out.parts.filter(function (p) { return gone.indexOf(p) < 0; });
     }
@@ -16874,7 +17366,7 @@ exports.xoroshiro128 = xoroshiro128;
     var moreNs = out.parts.filter(function (p) { return p.n > OPEN; }).map(function (p) { return p.n; });
     if (mode === 'full' && moreNs.length) {
       var moreHeld = !!host && host.n > OPEN;
-      out.more = { words: moreWords(moreNs, moreHeld), open: openMore, held: moreHeld, parts: moreNs };
+      out.more = { words: moreWords(moreNs, moreHeld, !!o.wait), open: openMore, held: moreHeld, parts: moreNs };
     }
     return out;
   }
@@ -16883,6 +17375,15 @@ exports.xoroshiro128 = xoroshiro128;
     return isObj(ex) && Array.isArray(ex.arrows) ? ex.arrows.filter(function (a) { return isObj(a) && !(a.hold && held); }) : [];
   }
   function keyOf(a) { return a.from + a.to; }
+  function partSays(ex, held) {
+    var ps = plainSection(ex), out = [];
+    (ps ? ps.sentences : []).forEach(function (s) {
+      var f = s && s.facts, a = f && f.arrow;
+      if (!isObj(a) || !f.line || (held && (s.hold || f.hold))) return;
+      out.push({ from: a.from, to: a.to, kind: a.kind, line: f.line });
+    });
+    return out;
+  }
   function playedArrow(ex) {
     if (!isObj(ex) || typeof ex.move !== 'string' || !/^[a-h][1-8][a-h][1-8]/.test(ex.move)) return null;
     return { from: ex.move.slice(0, 2), to: ex.move.slice(2, 4), kind: 'played' };
@@ -17109,7 +17610,7 @@ exports.xoroshiro128 = xoroshiro128;
     var lineCache = new WeakMap();
     var termCache = new WeakMap();
     var st = {
-      ex: null, real: {}, msg: null, mode: 'full', held: true,
+      ex: null, real: {}, msg: null, mode: 'full', held: true, wait: false,
       line: -1, step: null, stepLine: -1, lockedBefore: null,
       wi: { phase: 'off' },
       token: 0, destroyed: false, lastTerms: [], lastParts: [], swiped: false, dirty: false,
@@ -17193,12 +17694,14 @@ exports.xoroshiro128 = xoroshiro128;
     ui.note.setAttribute('role', 'status');
     ui.note.setAttribute('aria-live', 'polite');
     ui.body = h('div', 'rl-coach-body');
+    ui.foot = h('div', 'rl-coach-foot');
     ui.slot = h('div', 'rl-coach-stepslot');
     el.appendChild(ui.head);
     el.appendChild(ui.legend);
     el.appendChild(ui.bar);
     el.appendChild(ui.note);
     el.appendChild(ui.body);
+    el.appendChild(ui.foot);
     el.appendChild(ui.slot);
     st.mode = readMode();
     var onMore = function () { if (!st.destroyed && shownEx()) { if (st.pressed && st.pressed > OPEN) st.pressed = null; renderBody(); renderLegend(); applyArrows(); changed(); } };
@@ -17253,7 +17756,7 @@ exports.xoroshiro128 = xoroshiro128;
     function viewNow() {
       var ex = shownEx();
       if (!ex) return null;
-      return parts(ex, { mode: st.mode, held: st.held, more: page.more, you: st.real.you, bare: bare(), whatIf: st.wi.phase === 'shown' && ex === st.wi.ex });
+      return parts(ex, { mode: st.mode, held: st.held, more: page.more, you: st.real.you, bare: bare(), whatIf: st.wi.phase === 'shown' && ex === st.wi.ex, wait: !!st.wait });
     }
 
     var MARK = /\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g;
@@ -17358,10 +17861,13 @@ exports.xoroshiro128 = xoroshiro128;
     function renderHead() {
       var head = ui.head;
       clear(head);
+      clear(ui.foot);
       var ex = shownEx();
+      var first = !!ex && st.wait && isPhone();
+      placeParts(first);
       if (!ex) { head.hidden = true; return; }
       head.hidden = false;
-      var side = sideNow();
+      var side = first ? null : sideNow();
       if (side) {
         var sl = h('p', 'rl-coach-side', sideWords(side));
         sl.setAttribute('data-side', side);
@@ -17373,8 +17879,14 @@ exports.xoroshiro128 = xoroshiro128;
       if (howToOn()) {
         var a = btn('How to read this', 'rl-coach-howto', function () { howTo(); }, 'How to read this: the tutorial\'s lesson on the coach');
         a.setAttribute('data-act', 'coach-howto');
-        head.appendChild(a);
+        (first ? ui.foot : head).appendChild(a);
       }
+    }
+    function placeParts(first) {
+      var next = first ? ui.foot : ui.note;
+      if (ui.bar.nextSibling === next) return;
+      el.insertBefore(ui.legend, next);
+      el.insertBefore(ui.bar, next);
     }
     function howToOn() {
       if (opts.howTo === false) return false;
@@ -17625,10 +18137,10 @@ exports.xoroshiro128 = xoroshiro128;
       });
       if (p.n === 8 && !lines.length && !p.box) return null;
       if (p.box) (last || sec).appendChild(heldBox(p.box));
-      var see = null;
+      var see = null, own = p.ownLines || p.lines;
       if (p.n <= OPEN && board) {
-        see = joinedLine(p.lines, ex);
-        for (var i = 0; i < p.lines.length && see === null; i++) see = lineRef(p.lines[i], ex);
+        see = joinedLine(own, ex);
+        for (var i = 0; i < own.length && see === null; i++) see = lineRef(own[i], ex);
         if (see !== null) sec.appendChild(seeButton(p.n, see, 'rl-coach-see--part'));
       }
       var whys = [];
@@ -17640,7 +18152,17 @@ exports.xoroshiro128 = xoroshiro128;
         bx.appendChild(h('h4', 'rl-coach-why-head', g.head || BOX_HEADS[g.box]));
         var said0 = lines.length;
         renderRows(pass, g.rows, bx, function () {}, lines, p);
-        whys.push({ box: g.box, head: g.head || BOX_HEADS[g.box], lines: lines.slice(said0) });
+        var bsee = null;
+        for (var j = 0; p.n <= OPEN && board && j < (g.lines || []).length && bsee === null; j++) {
+          var li = lineRef(g.lines[j], ex);
+          if (li !== null && li !== see) bsee = li;
+        }
+        if (bsee !== null) {
+          var bb = seeButton(p.n, bsee, 'rl-coach-see--box');
+          bb.setAttribute('data-box', g.box);
+          bx.appendChild(bb);
+        }
+        whys.push({ box: g.box, head: g.head || BOX_HEADS[g.box], lines: lines.slice(said0), see: bsee });
         sec.appendChild(bx);
       });
       into.appendChild(sec);
@@ -17674,8 +18196,9 @@ exports.xoroshiro128 = xoroshiro128;
       into.appendChild(list);
     }
     function heldBox(words) {
-      var box = h('div', 'rl-coach-held');
+      var box = h('div', 'rl-coach-held' + (st.wait ? ' rl-coach-held--wait' : ''));
       box.appendChild(h('p', 'rl-coach-held-words', words));
+      if (st.wait) return box;
       var b = btn('Show me', 'rl-coach-showme', function () { reveal(); });
       b.setAttribute('data-act', 'coach-show-me');
       box.appendChild(b);
@@ -17950,7 +18473,7 @@ exports.xoroshiro128 = xoroshiro128;
       var bwd = k < n && placementOf(fenAt(k + 1)) === cur;
       st.step = k;
       st.stepLine = st.line;
-      st.stepArrows = k === 0 ? [] : stepArrows(line, data.steps, k, ownArrows(ex, st.held));
+      st.stepArrows = k === 0 ? [] : stepArrows(line, data.steps, k, ownArrows(ex, st.held), partSays(ex, st.held));
       try {
         if (!board.isLocked()) board.lock(true);
         board.setPosition(fenAt(k), { lastMove: k > 0 ? data.steps[k - 1].uci : undefined, animate: fwd || bwd, sound: fwd });
@@ -18002,7 +18525,10 @@ exports.xoroshiro128 = xoroshiro128;
     }
     function lineOrder() {
       var ex = shownEx(), lines = visibleLines(ex), order = [];
-      (st.lastParts || []).forEach(function (p) { if (typeof p.see === 'number' && order.indexOf(p.see) < 0) order.push(p.see); });
+      (st.lastParts || []).forEach(function (p) {
+        if (typeof p.see === 'number' && order.indexOf(p.see) < 0) order.push(p.see);
+        (p.boxes || []).forEach(function (b) { if (typeof b.see === 'number' && order.indexOf(b.see) < 0) order.push(b.see); });
+      });
       lines.forEach(function (l, i) { if (order.indexOf(i) < 0) order.push(i); });
       return order;
     }
@@ -18221,7 +18747,8 @@ exports.xoroshiro128 = xoroshiro128;
         since: Array.isArray(view.since) ? view.since.filter(isUci) : null,
       };
       st.lockedBefore = board ? board.isLocked() : null;
-      st.held = !atOnce();
+      st.wait = !!view.wait;
+      st.held = st.wait ? true : view.held === false ? false : !atOnce();
       st.line = -1;
       st.mode = readMode();
       st.view = viewNow();
@@ -18240,7 +18767,7 @@ exports.xoroshiro128 = xoroshiro128;
       renderAll();
     }
     function reveal() {
-      if (!st.held) return false;
+      if (!st.held || st.wait) return false;
       st.held = false;
       st.view = viewNow();
       renderAll();
@@ -18284,18 +18811,20 @@ exports.xoroshiro128 = xoroshiro128;
         steps: data ? data.steps.map(function (s) { return s.uci; }) : [], start: data ? data.start : null,
         step: st.step, stepping: st.step !== null, stepWords: ui.strip ? ui.strip.words.textContent : null,
         whatIf: st.wi.phase, whatIfFen: st.wi.fen || null, tried: st.wi.tried ? st.wi.tried.uci : null,
-        canWhatIf: canWhatIf(), held: st.held, ownsBoard: ownsBoard(), terms: st.lastTerms.slice(),
+        canWhatIf: canWhatIf(), held: st.held, wait: !!st.wait, ownsBoard: ownsBoard(), terms: st.lastTerms.slice(),
         realFen: st.real.fen || null,
         parts: ex ? (st.lastParts || []).map(function (p) {
           return { n: p.n, title: p.title, held: p.held, lines: p.lines.slice(), open: p.open !== false,
-            boxes: (p.boxes || []).map(function (b) { return { box: b.box, head: b.head, lines: b.lines.slice() }; }) };
+            boxes: (p.boxes || []).map(function (b) { var o = { box: b.box, head: b.head, lines: b.lines.slice() }; if (typeof b.see === 'number') o.see = b.see; return o; }) };
         }) : [],
-        side: ex && sideNow() ? { side: sideNow(), words: sideWords(sideNow()) } : null,
+        side: ex && sideNow() && !(st.wait && isPhone()) ? { side: sideNow(), words: sideWords(sideNow()) } : null,
+        partsFirst: !!ex && !!st.wait && isPhone(),
         corners: (st.corners || []).map(function (x) { return { square: x.square, kind: x.kind }; }),
         more: page.more ? 'open' : 'closed', moreLine: !!(v && v.more),
         legend: (st.legend || []).map(function (x) { return { kind: x.kind, words: x.words }; }),
         pressed: st.pressed,
-        see: ex ? (st.lastParts || []).filter(function (p) { return typeof p.see === 'number'; }).map(function (p) { return { part: p.n, line: p.see }; }) : [],
+        see: ex ? (st.lastParts || []).filter(function (p) { return typeof p.see === 'number'; }).map(function (p) { return { part: p.n, line: p.see }; })
+          .concat([].concat.apply([], (st.lastParts || []).map(function (p) { return (p.boxes || []).filter(function (b) { return typeof b.see === 'number'; }).map(function (b) { return { part: p.n, line: b.see, box: b.box }; }); }))) : [],
         badge: st.badge ? { square: st.badge.square, mark: st.badge.mark } : null,
         arrows: ex ? (st.step !== null ? (st.stepArrows || []) : rest.drawn).map(function (a) { var o = { from: a.from, to: a.to, kind: a.kind }; if (a.screen) o.screen = true; return o; }) : [],
         howTo: !!ex && howToOn(),
@@ -18346,7 +18875,7 @@ exports.xoroshiro128 = xoroshiro128;
     more: function (open) { return open === undefined ? page.more : setPageMore(open); },
     util: {
       isUci: isUci, sentenceOf: sentenceOf, textOf: textOf, typeset: typeset, markInfo: markInfo, splitHeader: splitHeader, termEntry: termEntry,
-      findTerms: findTerms, bracketText: bracketText, wordsLine: wordsLine, lineSteps: lineSteps, kindAt: kindAt, stepArrows: stepArrows,
+      findTerms: findTerms, bracketText: bracketText, wordsLine: wordsLine, lineSteps: lineSteps, kindAt: kindAt, stepArrows: stepArrows, partSays: partSays,
       stepWords: stepWords, lineLead: lineLead, plainMove: plainMove, glossaryOf: glossaryOf,
       PARTS: PARTS, OPEN: OPEN, ID_PART: ID_PART, SECTION_PART: SECTION_PART, MORE_SECTIONS: MORE_SECTIONS, SPLITS: SPLITS, partTitle: partTitle, askOf: askOf,
       sideOf: sideOfEx, otherOf: otherOf, moreWords: moreWords, HIDE_WORDS: HIDE_WORDS, HELD_WORDS: HELD_WORDS, SEE_WORDS: SEE_WORDS, PANEL_WORDS: PANEL_WORDS,
@@ -18355,6 +18884,7 @@ exports.xoroshiro128 = xoroshiro128;
       restArrows: restArrows, partArrows: partArrows, playedArrow: playedArrow, playedLine: playedLine, boardAt: boardAt, badgeFor: badgeFor, afterOf: afterOf,
       KIND_PART: KIND_PART, RESTATES: RESTATES, MORE_AGAIN: MORE_AGAIN, restates: restates, movesNamed: movesNamed, squaresNamed: squaresNamed,
       sideWords: sideWords, BOX_HEADS: BOX_HEADS, CORNER_WORDS: CORNER_WORDS, cornerWords: cornerWords, LAST_WORDS: LAST_WORDS, STEP_WORDS: STEP_WORDS, mateMarks: mateMarks, matedKing: matedKing,
+      WAIT_WORDS: WAIT_WORDS, boxHead: boxHead,
     },
   };
 })(window.RL = window.RL || {});
@@ -18466,6 +18996,8 @@ exports.xoroshiro128 = xoroshiro128;
     function explain(e) {
       var my = st.token;
       var opts2 = { you: you(), hold: e.color !== you() };
+      var past = e.color !== you() && RL.plain && typeof RL.plain.pastOf === 'function' ? RL.plain.pastOf(e.stateBefore) : undefined;
+      if (past) opts2.past = past;
       var p;
       if (run) p = run.explain(e.stateBefore, e.uci, opts2);
       else p = Promise.resolve().then(function () { return RL.coach.explainMove({ before: { fen: e.fenBefore }, move: e.uci }, opts2); });
@@ -18490,7 +19022,7 @@ exports.xoroshiro128 = xoroshiro128;
       return Promise.resolve().then(function () { return RL.coach.whatIf({ position: { fen: fen }, move: uci }, { you: you() }); });
     }
     function keep(e, o) {
-      var entry = { kind: 'move', state: e.stateBefore, move: e.uci, opts: { you: o.you, hold: o.hold }, label: e.label,
+      var entry = { kind: 'move', state: e.stateBefore, move: e.uci, opts: o.past ? { you: o.you, hold: o.hold, past: o.past } : { you: o.you, hold: o.hold }, label: e.label,
         mark: e.ex && e.ex.mark ? e.ex.mark.label : null, ms: e.ms,
         text: e.ex ? [e.ex.header].concat(e.ex.short, [].concat.apply([], e.ex.full.map(function (s) { return s.sentences; })))
           .filter(Boolean).map(function (s) { return { id: s.id, raw: s.raw, facts: s.facts }; }) : [] };
@@ -20476,10 +21008,11 @@ exports.xoroshiro128 = xoroshiro128;
     var k = all.indexOf(it), many = all.length > 1, ord = k >= 0 && k < ORDINAL.length ? ORDINAL[k] : null;
     if (it.kind === 'move') return many && ord ? 'Your ' + ord + ' move' : 'Your move';
     if (it.kind === 'try') return many && ord ? 'Your ' + ord + ' try' : 'Your try';
-    if (it.kind === 'opp') return sideName(it.opts && it.opts.you ? other(it.opts.you) : 'b') + '\'s move';
+    if (it.kind === 'opp') return sideName(it.opts && it.opts.you ? other(it.opts.you) : 'b') + '\'s ' + (many && ord ? ord + ' move' : 'move');
     if (it.kind === 'whatif') return 'What if?';
     return it.label;
   }
+  function itemLow(it, list) { var w = itemWords(it, list); return /^(White|Black)\b/.test(w) ? w : low(w); }
   function sideName(c) { return c === 'b' ? 'Black' : 'White'; }
   function other(c) { return c === 'w' ? 'b' : 'w'; }
   function plural(n, one, many) { return n === 1 ? one : many; }
@@ -20575,6 +21108,25 @@ exports.xoroshiro128 = xoroshiro128;
     usable: function () { var s = COACH.engineState(); return s === 'ready' || s === 'starting'; },
     canWhatIf: function () { return COACH.usable(); },
     stateAt: function (p, ply) { return { fen: p.fen, moves: p.moves.slice(0, Math.max(0, ply)) }; },
+    past: function (state) { try { return RL.plain && typeof RL.plain.pastOf === 'function' ? RL.plain.pastOf(state) : undefined; } catch (e) { return undefined; } },
+    oneLine: function (ex) {
+      var U = RL.panel && RL.panel.util, v = null;
+      try { v = U && typeof U.parts === 'function' ? U.parts(ex, { mode: 'full', held: true, wait: true, more: false }) : null; } catch (e) { v = null; }
+      if (!v) return '';
+      var rowsOf = function (n, box) {
+        var out = [];
+        v.parts.forEach(function (p) { if (p.n === n) p.groups.forEach(function (g) { if ((g.box || null) === box) out = out.concat(g.rows); }); });
+        return out.filter(function (r) { return r.from === 'plain' && !!r.s; });
+      };
+      var words = function (rows) { return rows.map(function (r) { return U.plainWords(r.s); }).join(' '); };
+      var id = function (r) { return r ? String(r.s.id || '') : ''; };
+      var wn = rowsOf(2, 'why-not'), two = rowsOf(2, null), three = rowsOf(3, null).filter(function (r) { return id(r) !== 'plain.calm'; }), one = rowsOf(1, null);
+      var said = wn.length ? wn.slice(0, 2) : two.length ? two.slice(0, /^plain\.(wins|cannotTake|cannotMove)$/.test(id(two[0])) ? 2 : 1) : three.slice(0, 1);
+      if (!said.length) return words(one.slice(0, 1));
+      var all = 0;
+      v.parts.forEach(function (p) { if (p.open) p.groups.forEach(function (g) { all += g.rows.length; }); });
+      return words(said) + (all > said.length ? ' More below.' : '');
+    },
     explain: function (state, uci, opts) {
       var r = COACH.runner();
       return r ? Promise.resolve().then(function () { return r.explain(state, uci, opts || {}); }) : Promise.reject(new Error('the coach is not in this page'));
@@ -20673,7 +21225,84 @@ exports.xoroshiro128 = xoroshiro128;
     prepare: function (ex, o) {
       var x = o && o.hide ? COACH.hideBest(ex) : copyOf(ex);
       if (o && o.tryRed) x = COACH.redReply(x);
+      if (o && o.next) x = COACH.holdNext(x, o.next);
       return COACH.withKinds(x);
+    },
+    holdNext: function (ex, next) {
+      if (!ex || typeof ex !== 'object' || !next || typeof next.fen !== 'string' || typeof next.uci !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(next.uci)) return ex;
+      var key = posKey(next.fen), two = next.uci.slice(0, 4), FEN = /^[1-8pnbrqkPNBRQK/]+ [wb] /;
+      var you = String(next.fen).split(/\s+/)[1] === 'b' ? 'b' : 'w';
+      var said = [];
+      ['none', 'now', 'past'].forEach(function (v) {
+        try { var t = RL.plain && typeof RL.plain.move === 'function' ? RL.plain.move(next.fen, next.uci, { you: you, verb: v }) : null; if (t && said.indexOf(t.toLowerCase()) < 0) said.push(t.toLowerCase()); } catch (e) { }
+      });
+      var lineHits = function (fen, moves) {
+        if (typeof fen !== 'string' || !FEN.test(fen) || !Array.isArray(moves)) return false;
+        try {
+          var c = new RL.Chess(fen);
+          for (var i = 0; i < moves.length && i < 40; i++) {
+            var u = typeof moves[i] === 'string' ? moves[i] : null;
+            if (u && !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)) u = RL.notation.uci(c.fen(), u);
+            if (!u) return false;
+            if (u === next.uci && posKey(c.fen()) === key) return true;
+            if (!RL.notation.play(c, u)) return false;
+          }
+        } catch (e) { return false; }
+        return false;
+      };
+      var UCIS = ['move', 'uci', 'reply', 'grab', 'threat', 'first', 'answer', 'via', 'best', 'top'];
+      var LINES = ['line', 'moves', 'pv', 'answer', 'replies', 'prefix'];
+      var names = function (o, depth) {
+        if (!o || typeof o !== 'object' || depth > 5) return false;
+        if (Array.isArray(o)) return o.some(function (x) { return names(x, depth + 1); });
+        if (typeof o.from === 'string' && typeof o.to === 'string' && o.from + o.to === two) return true;
+        var fens = Object.keys(o).filter(function (k) { return typeof o[k] === 'string' && FEN.test(o[k]); }).map(function (k) { return o[k]; });
+        for (var i = 0; i < fens.length; i++) {
+          var f = fens[i];
+          if (posKey(f) === key && UCIS.some(function (k) { return o[k] === next.uci; })) return true;
+          if (LINES.some(function (k) { return Array.isArray(o[k]) && lineHits(f, o[k]); })) return true;
+          if (UCIS.some(function (k) { return typeof o[k] === 'string' && o[k] !== next.uci && lineHits(f, [o[k]].concat(Array.isArray(o.line) ? o.line : [])); })) return true;
+        }
+        return Object.keys(o).some(function (k) { return o[k] && typeof o[k] === 'object' && names(o[k], depth + 1); });
+      };
+      var textOf = function (s) { return String((s && (typeof s.text === 'string' ? s.text : s.raw)) || '').replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, function (m0, k, shown) { return shown || k; }).toLowerCase(); };
+      var hits = function (s) {
+        if (!s || typeof s !== 'object' || s.hold) return false;
+        var t = textOf(s);
+        if (said.some(function (w) { return t.indexOf(w) >= 0; })) return true;
+        return names(s.facts, 0);
+      };
+      var held = 0;
+      var mine = [next.uci].concat(Array.isArray(next.rest) ? next.rest : []).map(function (u) { return String(u).slice(0, 4); });
+      var told = {}, toldMate = false;
+      (ex.full || []).forEach(function (sec) {
+        ((sec && sec.sentences) || []).forEach(function (s) {
+          var f = s && s.facts;
+          if (!f || !f.whyNot || s.id !== 'plain.thenWould' || typeof f.move !== 'string' || mine.indexOf(f.move.slice(0, 4)) < 0) return;
+          told[f.line || ''] = true;
+          if (f.loses === 'mate') toldMate = true;
+        });
+      });
+      var tells = function (s) {
+        var f = s && s.facts;
+        if (!f || !f.whyNot) return false;
+        return /^plain\.(couldTake|thenWould)$/.test(String(s.id)) ? !!told[f.line || ''] : toldMate && f.box === 'why-threat';
+      };
+      var points = function (s) { var q = textOf(s).match(/\b[a-h][1-8]\b/g) || []; return q.indexOf(two.slice(0, 2)) >= 0 && q.indexOf(two.slice(2, 4)) >= 0; };
+      var mark = function (s) { if (!s || s.hold || !(hits(s) || tells(s))) return s; held++; return copyOf(s, { hold: true }); };
+      var markMore = function (s) { if (!s || typeof s !== 'object' || s.hold || !(hits(s) || points(s))) return s; held++; return copyOf(s, { hold: true }); };
+      var out = copyOf(ex, {
+        short: (ex.short || []).map(mark),
+        full: (ex.full || []).map(function (sec) { return sec && typeof sec === 'object' && Array.isArray(sec.sentences) && !sec.hold ? copyOf(sec, { sentences: sec.sentences.map(sec.id === 'plain' ? mark : markMore) }) : sec; }),
+        arrows: (ex.arrows || []).map(function (a) { if (!a || a.hold || a.from + a.to !== two) return a; held++; return copyOf(a, { hold: true }); }),
+        lines: (ex.lines || []).map(function (l) {
+          if (!l || l.hold || !Array.isArray(l.moves) || !(told[l.id] || lineHits(typeof l.fen === 'string' && l.fen ? l.fen : ex.fen, l.moves))) return l;
+          held++;
+          return copyOf(l, { hold: true });
+        }),
+      });
+      out.heldNext = held;
+      return out;
     },
     mild: function (ex) {
       var m = ex && ex.mark, ms = m && Array.isArray(m.marks) ? m.marks : [];
@@ -20899,6 +21528,22 @@ exports.xoroshiro128 = xoroshiro128;
   function run() { return runSess ? runSess.run : null; }
   function runLive() { return !!(runSess && !runSess.finished); }
   function tuneOr(name, dflt) { try { var v = RL.tune(name); return typeof v === 'number' && isFinite(v) ? v : dflt; } catch (e) { return dflt; } }
+  function phoneOn() { return !!(RL.phone && typeof RL.phone.isOn === 'function' && RL.phone.isOn()); }
+  var JUMP_MS = 500, jumpIgnored = 0;
+  function jumpHeld(ev) {
+    if (!ev || !(ev.detail > 0) || !RL.phone || typeof RL.phone.lastJump !== 'function') return false;
+    var j = RL.phone.lastJump(), age = j ? now() - j.at : -1;
+    if (!(age >= 0 && age < JUMP_MS)) return false;
+    return Math.abs(((typeof window !== 'undefined' && window.pageYOffset) || 0) - j.y) <= 1;
+  }
+  function afterJump(fn) {
+    return function (ev) {
+      if (!jumpHeld(ev)) return fn.apply(this, arguments);
+      jumpIgnored++;
+      try { if (typeof ev.preventDefault === 'function') ev.preventDefault(); } catch (e) { }
+      return undefined;
+    };
+  }
   function hl(list) { hlNow = (list || []).slice(); board.setHighlights(hlNow); }
   function setPos(fen, o) { o = o || {}; if (!o.keepHighlights) hlNow = []; return board.setPosition(fen, o); }
   function playOn(uci, o) { o = o || {}; var r = board.play(uci, o); if (r && !o.keepHighlights) hlNow = []; return r; }
@@ -20983,6 +21628,7 @@ exports.xoroshiro128 = xoroshiro128;
   function coachWait() {
     if (!cz) return;
     coachRelease();
+    rowDuring([]);
     cz.shown = null;
     drawCoach();
   }
@@ -21008,12 +21654,12 @@ exports.xoroshiro128 = xoroshiro128;
     }).then(function (ex) {
       if (cz !== my) return;
       it.sig = logSig(it, ex);
-      it.ex = COACH.prepare(ex, { hide: it.hide, tryRed: it.kind === 'try' });
+      it.ex = COACH.prepare(ex, { hide: it.hide, tryRed: it.kind === 'try', next: it.kind === 'opp' ? it.next || null : null });
       it.status = 'ready';
       settle(it);
     }, function (e) {
       if (cz !== my) return;
-      report('coach', e);
+      if (COACH.engineState() !== 'closed') report('coach', e);
       it.status = 'failed';
       settle(it);
     });
@@ -21042,7 +21688,7 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function askNext() {
     if (!cz || cz.items.some(function (x) { return x.status === 'waiting'; })) return;
-    var nxt = cz.items.filter(function (x) { return x.listed && x.status === 'idle'; })[0];
+    var nxt = rowItems().filter(function (x) { return x.status === 'idle'; })[0];
     if (nxt) ask(nxt);
   }
   function showItem(it) {
@@ -21050,6 +21696,7 @@ exports.xoroshiro128 = xoroshiro128;
     coachRelease();
     it.madeForLog = false;
     it.opened = true;
+    if (it.kind === 'opp' && att && cz.a === att && !att.over()) it.during = true;
     cz.shown = it.key;
     cz.drawn = null;
     ask(it);
@@ -21058,8 +21705,38 @@ exports.xoroshiro128 = xoroshiro128;
   function pickItem(key) {
     var it = itemOf(key);
     if (!it || !it.listed) return false;
+    endBoard(it);
     showItem(it);
     return true;
+  }
+  function endBoard(it) {
+    var a = att;
+    if (!a || !a.over() || !cz || cz.a !== a) return;
+    coachRelease();
+    var line = a.phase === 'solved' ? a.shownLine().line : a.line(), last = line[line.length - 1], d = null;
+    if (!last) return;
+    if (it.kind !== 'text' && it.state && it.uci && !(it.kind !== 'try' && it.ply === last.ply && it.uci === last.uci)) {
+      try { d = RL.notation.describe(fenAt(it.state), it.uci); } catch (e) { d = null; }
+    }
+    if (d) {
+      setPos(d.after, { lastMove: it.uci, animate: false, sound: false });
+      board.setArrows([arrowOf(it.uci, 'played')]);
+      hl([]);
+      return;
+    }
+    var his = last.by === 'him', to = last.uci.slice(2, 4);
+    setPos(last.after, { lastMove: last.uci, animate: false, sound: false });
+    board.setArrows([arrowOf(last.uci, his ? 'best' : 'played', his ? String((last.ply + 1) / 2) : null)]);
+    hl(a.phase === 'solved' ? [{ square: to, kind: 'good' }, { square: to, kind: 'mark', mark: 'best' }] : []);
+  }
+  function rowDuring(list) {
+    if (!cz) return;
+    cz.items.forEach(function (x) { x.listed = false; });
+    rankRow((list || []).filter(Boolean));
+  }
+  function oppNow(a) {
+    for (var i = a.played.length - 1; i >= 0; i--) if (a.played[i].by === 'them') return itemOf('opp:' + a.played[i].ply + ':' + a.played[i].uci);
+    return null;
   }
   function coachFallback(a) {
     coachWait();
@@ -21068,10 +21745,23 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function viewFor(it) {
     var a = att, st = board.state(), over = !!(a && a.over()) && !timed();
-    var v = { fen: board.getFen(), lastMove: st.lastMove, arrows: board.getArrows(), highlights: hlNow.slice(), locked: st.locked,
+    var keyA = function (x) { return x.from + x.to + ':' + x.kind; }, gave = (cz && cz.gave) || [];
+    var arrows = board.getArrows().filter(function (x) { return gave.indexOf(keyA(x)) < 0; });
+    if (cz) cz.gave = [];
+    if (cz && a && it && it.ex && it.kind !== 'text' && !a.hintLevel() && typeof it.ex.after === 'string' && posKey(it.ex.after) === posKey(board.getFen())) {
+      (it.ex.arrows || []).forEach(function (x) {
+        if (!x || !x.from || !x.to || x.from + x.to === String(it.uci).slice(0, 4)) return;
+        if (!(x.kind === 'threat' || (a.over() && (/^(later|refute)$/.test(x.kind) || (x.kind === 'best' && it.kind === 'opp'))))) return;
+        if (arrows.some(function (y) { return y.from === x.from && y.to === x.to; })) return;
+        arrows.push(x);
+        cz.gave.push(keyA(x));
+      });
+    }
+    var v = { fen: board.getFen(), lastMove: st.lastMove, arrows: arrows, highlights: hlNow.slice(), locked: st.locked,
       movable: a ? (a.solver === 'w' ? 'white' : 'black') : null, you: a ? a.solver : null,
       whatIf: over && !(it && it.kind === 'text' && !COACH.usable()) };
     if (over && it && it.state) { try { v.whatIfFen = fenAt(it.state); } catch (e) { v.whatIf = false; } }
+    if (it && it.kind === 'opp') { if (a && a.over()) v.held = false; else v.wait = true; }
     return v;
   }
   function drawCoach(force) {
@@ -21092,7 +21782,7 @@ exports.xoroshiro128 = xoroshiro128;
           cz.drawn = { key: it.key, ex: it.ex };
         }
       } else {
-        var words = it.status === 'failed' ? 'The coach could not look at ' + low(itemWords(it)) + ' this time.' : lookWords(low(itemWords(it)));
+        var words = it.status === 'failed' ? 'The coach could not look at ' + itemLow(it) + ' this time.' : lookWords(itemLow(it));
         if (force || !cz.drawn || cz.drawn.key !== it.key || cz.drawn.words !== words) {
           p.message(words, it.status === 'failed' ? 'info' : 'thinking');
           cz.drawn = { key: it.key, ex: null, words: words };
@@ -21105,7 +21795,7 @@ exports.xoroshiro128 = xoroshiro128;
   var pickBtns = {};
   function drawPick() {
     var row = ui.coachPick;
-    var list = cz && cz.shown ? cz.items.filter(function (x) { return x.listed; }) : [];
+    var list = cz && cz.shown ? rowItems() : [];
     row.hidden = list.length < 2;
     var keep = {};
     if (!row.hidden) {
@@ -21131,7 +21821,7 @@ exports.xoroshiro128 = xoroshiro128;
         }
         b.setAttribute('aria-pressed', String(cz.shown === it.key));
         b.title = it.kind === 'text' ? (cz.shown === it.key ? 'Shown: how this puzzle works' : 'Show how this puzzle works')
-          : (cz.shown === it.key ? 'Shown: ' : 'Show the coach on ') + low(who);
+          : (cz.shown === it.key ? 'Shown: ' : 'Show the coach on ') + itemLow(it, list);
       });
     }
     Object.keys(pickBtns).forEach(function (k) {
@@ -21140,12 +21830,19 @@ exports.xoroshiro128 = xoroshiro128;
       delete pickBtns[k];
     });
   }
+  function rowItems() {
+    var list = cz ? cz.items.filter(function (x) { return x.listed; }) : [];
+    var at = function (x) { return typeof x.rank === 'number' ? x.rank : 1e6 + list.indexOf(x); };
+    return list.slice().sort(function (x, y) { return at(x) - at(y); });
+  }
+  function rankRow(list) { list.forEach(function (x, i) { if (x) { x.rank = i; x.listed = true; } }); }
   function seamShown() { ui.seam.hidden = ui.coachBox.hidden && ui.plainBox.hidden; }
 
   function coachTry(a, w, head, lost) {
     setStatus('wrong', head, 'The coach is looking at it.', lost);
     var it = addItem({ key: 'try:' + w.ply + ':' + w.uci, kind: 'try', uci: w.uci, ply: w.ply, label: RL.notation.label(w.fen, w.san),
       state: COACH.stateAt(a.p, w.ply), opts: { you: a.solver, tried: true }, hide: true, deep: true });
+    rowDuring([oppNow(a), it]);
     if (it.status === 'ready' || it.status === 'failed') { refuted(a, w, it, head, lost); showItem(it); return; }
     it.done = function () { refuted(a, w, it, head, lost); };
     showItem(it);
@@ -21179,6 +21876,12 @@ exports.xoroshiro128 = xoroshiro128;
     return moveWords(fen, uci);
   }
   function belowWords(ex) { return ex && COACH.reasoned(ex) ? ' The coach explains it below.' : ''; }
+  function oppBelow(a) {
+    var it = shownItem();
+    if (!a || !it || it.kind !== 'opp' || a.over() || !cz || cz.a !== a || ui.coachBox.hidden) return '';
+    if (it.status === 'ready' && it.ex) return COACH.oneLine(it.ex);
+    return it.status === 'failed' ? '' : lookWords(itemLow(it));
+  }
   function refuted(a, w, it, head, lost) {
     if (!tryOn(a, w)) return;
     var them = sideName(other(a.solver));
@@ -21195,12 +21898,31 @@ exports.xoroshiro128 = xoroshiro128;
       } else setStatus('wrong', head, belowWords(ex).trim(), lost);
     });
   }
+  function nextMine(a, ply) {
+    var u = a && a.p.moves[ply + 1];
+    if (!u) return null;
+    try {
+      var c = new RL.Chess(a.p.fen);
+      for (var i = 0; i <= ply; i++) if (!RL.notation.play(c, a.p.moves[i])) return null;
+      return { fen: c.fen(), uci: u, rest: a.p.moves.filter(function (x, k) { return k > ply + 1 && (k - ply) % 2 === 1; }) };
+    } catch (e) { return null; }
+  }
+  function oppItem(a, o, more) {
+    var state = COACH.stateAt(a.p, o.ply), past = COACH.past(state);
+    return addItem(copyOf({ key: 'opp:' + o.ply + ':' + o.uci, kind: 'opp', uci: o.uci, ply: o.ply, label: RL.notation.label(o.before, o.san),
+      state: state, opts: past ? { you: a.solver, hold: true, past: past } : { you: a.solver, hold: true }, next: nextMine(a, o.ply) }, more));
+  }
+  function coachOpp(a, o) {
+    if (!coachOn() || cz.a !== a || !o || a.over()) return false;
+    rowDuring([]);
+    showItem(oppItem(a, o));
+    return true;
+  }
   function coachHint(a) {
     var o = null;
     for (var i = a.played.length - 1; i >= 0 && !o; i--) if (a.played[i].by === 'them') o = a.played[i];
     if (!o) return;
-    var it = addItem({ key: 'opp:' + o.ply + ':' + o.uci, kind: 'opp', uci: o.uci, ply: o.ply, label: RL.notation.label(o.before, o.san),
-      state: COACH.stateAt(a.p, o.ply), opts: { you: a.solver, hold: true } });
+    var it = oppItem(a, o);
     if (cz.shown === it.key) { coachRefresh(); return; }
     showItem(it);
   }
@@ -21209,19 +21931,29 @@ exports.xoroshiro128 = xoroshiro128;
     var last = line[line.length - 1];
     if (a.phase === 'solved' && last && last.by === 'him') board.setArrows([arrowOf(last.uci, 'best', String((last.ply + 1) / 2))]);
     var text = LOGIC.written(a.p, a.solver);
+    var row = [], theirs = [], ownIt = null, textIt = null;
+    rowDuring([]);
     line.forEach(function (m) {
-      if (m.by !== 'him' || (text && (m !== shown.own || !COACH.usable()))) return;
+      if (m.by === 'them') {
+        var had = itemOf('opp:' + m.ply + ':' + m.uci);
+        if (COACH.usable() || (had && had.status === 'ready')) { var oi = oppItem(a, m); theirs.push(oi); row.push(oi); }
+        return;
+      }
+      if (text && (m !== shown.own || !COACH.usable())) return;
       var it = addItem({ key: 'move:' + m.ply + ':' + m.uci, kind: 'move', uci: m.uci, ply: m.ply, label: RL.notation.label(m.before, m.san),
         state: { fen: a.p.fen, moves: line.slice(0, m.ply).map(function (x) { return x.uci; }) }, opts: { you: a.solver }, listed: true });
+      row.push(it);
+      if (m === shown.own) ownIt = it;
       if (!first || m === shown.own) first = it;
     });
-    if (text) { var ti = addTextItem(a, text); if (!first) first = ti; }
+    if (text) { textIt = addTextItem(a, text); if (!first) first = textIt; row = (ownIt ? [ownIt] : []).concat([textIt], theirs); }
     if (!text || COACH.usable()) {
       a.wrongs.forEach(function (w) {
-        addItem({ key: 'end:' + w.ply + ':' + w.uci, kind: 'try', uci: w.uci, ply: w.ply, label: RL.notation.label(w.fen, w.san),
-          state: COACH.stateAt(a.p, w.ply), opts: { you: a.solver, tried: true }, deep: true, listed: true });
+        row.push(addItem({ key: 'end:' + w.ply + ':' + w.uci, kind: 'try', uci: w.uci, ply: w.ply, label: RL.notation.label(w.fen, w.san),
+          state: COACH.stateAt(a.p, w.ply), opts: { you: a.solver, tried: true }, deep: true, listed: true }));
       });
     }
+    rankRow(row);
     endParts(a, shown);
     if (first) showItem(first); else coachFallback(a);
   }
@@ -21251,11 +21983,12 @@ exports.xoroshiro128 = xoroshiro128;
     var it = shownItem();
     var one = function (x) {
       return { key: x.key, kind: x.kind, uci: x.uci, label: x.label, status: x.status, listed: x.listed,
-        mark: x.ex && x.ex.mark ? x.ex.mark.label : null, reply: x.ex && x.kind !== 'text' ? COACH.replyOf(x.ex, x.uci) : null };
+        mark: x.ex && x.ex.mark ? x.ex.mark.label : null, reply: x.ex && x.kind !== 'text' ? COACH.replyOf(x.ex, x.uci) : null,
+        next: x.next ? x.next.uci : null, heldNext: x.ex && typeof x.ex.heldNext === 'number' ? x.ex.heldNext : null, during: !!x.during };
     };
     return {
       available: COACH.available(), engine: COACH.engineState(false), on: !!cz, box: !!(ui && !ui.coachBox.hidden), written: !!textItem(),
-      shown: it ? one(it) : null, items: cz ? cz.items.filter(function (x) { return x.listed; }).map(one) : [],
+      shown: it ? one(it) : null, items: cz ? rowItems().map(one) : [],
       panel: panel ? panel.state() : null,
     };
   }
@@ -21293,6 +22026,10 @@ exports.xoroshiro128 = xoroshiro128;
   function puzzleLogNow(a, onProgress, madeForLog, form) {
     var label = function (fen, san) { try { return RL.notation.label(fen, san); } catch (e) { return san; } };
     var items = cz && cz.a === a ? cz.items.filter(function (it) { return it.status === 'ready' || it.status === 'failed' || it.listed; }) : [];
+    var kindAt = { try: 0, whatif: 1, move: 2, opp: 3 };
+    items = items.map(function (it, i) { return { it: it, i: i, g: it.kind === 'text' ? -1 : /^end:/.test(it.key) ? 1 : 0 }; }).sort(function (x, y) {
+      return x.g - y.g || (x.g === 0 ? (x.it.ply - y.it.ply) || ((kindAt[x.it.kind] || 0) - (kindAt[y.it.kind] || 0)) : 0) || x.i - y.i;
+    }).map(function (x) { return x.it; });
     var textIt = items.filter(function (it) { return it.kind === 'text' && it.ex; })[0] || null;
     var written = textIt ? textIt.ex : null;
     if (!written) { try { written = LOGIC.written(a.p, a.solver); } catch (e) { written = null; } }
@@ -21309,7 +22046,8 @@ exports.xoroshiro128 = xoroshiro128;
       change: res && res.rating ? { before: res.rating.before, after: res.rating.after, change: shownChange(res.rating) } : null,
       items: items.map(function (it) {
         return { key: it.key, kind: it.kind, uci: it.uci, ply: it.ply, label: it.label, state: it.state, opts: it.opts, ex: it.ex, status: it.status, hide: !!it.hide,
-          deep: !!it.deep, tryRed: it.kind === 'try', sig: it.sig || null, madeForLog: !!it.madeForLog || !!(madeForLog && madeForLog[it.key]), opened: !!it.opened };
+          deep: !!it.deep, tryRed: it.kind === 'try', sig: it.sig || null, madeForLog: !!it.madeForLog || !!(madeForLog && madeForLog[it.key]), opened: !!it.opened,
+          next: it.kind === 'opp' && it.next ? { fen: it.next.fen, uci: it.next.uci, rest: (it.next.rest || []).slice() } : null, during: !!it.during };
       }),
     });
   }
@@ -21401,19 +22139,20 @@ exports.xoroshiro128 = xoroshiro128;
     var stText = el('span', 'rl-pz-status-text');
     st.appendChild(stIcon); st.appendChild(stText);
     var detail = el('p', 'rl-pz-detail');
+    var coachNote = el('p', 'rl-pz-coachnote');
     var note = el('p', 'rl-pz-note');
     var actions = el('div', 'rl-pz-actions');
-    var aNext = btn('Next puzzle', 'rl-btn--primary rl-btn--big', 'next', function () { doNext(); });
+    var aNext = btn('Next puzzle', 'rl-btn--primary rl-btn--big', 'next', afterJump(function () { doNext(); }));
     aNext.title = 'Next puzzle (N)';
-    var aTry = btn('Try again', 'rl-btn--primary rl-pz-try', 'try-again', function () { tryAgain(); });
+    var aTry = btn('Try again', 'rl-btn--primary rl-pz-try', 'try-again', afterJump(function () { tryAgain(); }));
     aTry.title = 'Try again (T): the board goes back to the position before your move';
     var aGoOn = btn('Go on with the run', 'rl-btn--primary rl-btn--big', 'timed-go-on', function () { goOn(); });
     var aBack = btn('Back to the results', 'rl-btn--primary', 'back-to-results', function () { backToResults(); });
-    var aHint = btn('Hint', '', 'hint', function () { doHint(); });
+    var aHint = btn('Hint', '', 'hint', afterJump(function () { doHint(); }));
     aHint.title = 'Hint (H): a rated puzzle then counts as not solved, and your rating goes down as for a wrong move';
-    var aWhatIf = btn('What if?', '', 'what-if', function () { whatIfStart(); });
+    var aWhatIf = btn('What if?', '', 'what-if', afterJump(function () { whatIfStart(); }));
     aWhatIf.title = 'What if? (W): make a move to see what happens, without playing it; before you solve a rated puzzle, it then counts as not solved';
-    var aSolution = btn('See the solution', '', 'solution', function () { doSolution(); });
+    var aSolution = btn('See the solution', '', 'solution', afterJump(function () { doSolution(); }));
     aSolution.title = 'See the solution (S): a rated puzzle then counts as not solved';
     var aEnd = btn('End the run', '', 'timed-end', function () { endRun('ended'); });
     [aNext, aTry, aGoOn, aBack, aHint, aWhatIf, aSolution, aEnd].forEach(function (b) { actions.appendChild(b); });
@@ -21438,7 +22177,7 @@ exports.xoroshiro128 = xoroshiro128;
     seam.appendChild(coachBox);
     seam.appendChild(plainBox);
     var keys = el('p', 'rl-pz-keys', 'Keys: H hint, W What if?, S see the solution, T try again, N next puzzle, ← and → show a row of moves one move at a time, F turns the board around.');
-    [tags, task, st, detail, note, actions, info, seam, keys].forEach(function (x) { vPuzzle.appendChild(x); });
+    [tags, task, st, detail, coachNote, note, actions, info, seam, keys].forEach(function (x) { vPuzzle.appendChild(x); });
     var log = RL.logbar && RL.gamelog ? RL.logbar.create(app, { buttons: [
       { act: 'puzzle-log-copy', words: 'Copy puzzle log', kind: 'copy', make: function (pr) { return puzzleLog(pr, 'short'); },
         title: 'Copy the log of this puzzle in short: your moves and tries, what the coach said, and the engine\'s searches, to paste into a message',
@@ -21467,7 +22206,7 @@ exports.xoroshiro128 = xoroshiro128;
       rating: rating, rNum: rNum, rDelta: rDelta, rSettling: rSettling, rNote: rNote,
       clock: clock, cTime: cTime, cNum: cNum, cWords: cWords, cPenalty: cPenalty,
       views: views, tags: tags, task: task, taskKing: taskKing, taskWords: taskWords, taskShort: taskShort, stIcon: stIcon, stText: stText,
-      detail: detail, note: note, info: info, seam: seam, keys: keys, themesBuilt: false, log: log, logFor: null,
+      detail: detail, coachNote: coachNote, note: note, info: info, seam: seam, keys: keys, themesBuilt: false, log: log, logFor: null,
       coachBox: coachBox, coachHead: coachHead, coachPick: coachPick, coachMount: coachMount, coachFoot: coachFoot, plainBox: plainBox,
       actions: { next: aNext, tryAgain: aTry, goOn: aGoOn, back: aBack, hint: aHint, whatIf: aWhatIf, solution: aSolution, end: aEnd },
     };
@@ -21552,6 +22291,7 @@ exports.xoroshiro128 = xoroshiro128;
     if (status.icon && ICONS[status.icon]) ui.stIcon.appendChild(svg('rl-pz-ico rl-pz-ico-' + status.icon, 28, 28, ICONS[status.icon]));
     ui.stText.textContent = status.text;
     ui.detail.textContent = status.detail;
+    ui.coachNote.textContent = oppBelow(a);
     ui.note.textContent = status.note;
     var over = !!(a && a.over());
     var his = !!(a && !over && a.phase === 'turn');
@@ -21579,7 +22319,9 @@ exports.xoroshiro128 = xoroshiro128;
     }
     ui.keys.hidden = timed() && !inReview;
     var v = ui.views.puzzle;
-    v.classList.toggle('is-moved', !!(a && (status.icon || over || a.s.faults.length || a.wrongs.length)));
+    var moved = !!(a && (status.icon || over || a.s.faults.length || a.wrongs.length));
+    v.classList.toggle('is-moved', moved);
+    ui.panel.classList.toggle('is-fresh', normal && !!a && !moved && !ui.seam.hidden);
     v.classList.toggle('is-over', over);
     v.classList.toggle('is-refuted', refute);
   }
@@ -21633,6 +22375,7 @@ exports.xoroshiro128 = xoroshiro128;
       later(function () {
         if (timed() && runLive()) run().resume('opponent', now());
         hisTurn();
+        coachOpp(a, a.played[a.played.length - 1]);
         setStatus('', 'Your move. ' + them + ' played ' + moveWords(o.before, o.uci) + '.', '', undefined);
         coachAhead(a);
       }, animMs() + 60);
@@ -21664,7 +22407,8 @@ exports.xoroshiro128 = xoroshiro128;
       board.setArrows([arrowOf(o.uci, 'played')]);
       later(function () {
         hisTurn();
-        if (!timed()) setStatus('right', 'Right. Now find your next move.', sideName(other(a.solver)) + ' answered ' + moveWords(o.before, o.uci) + '.', '');
+        var told = coachOpp(a, a.played[a.played.length - 1]);
+        if (!timed()) setStatus('right', 'Right. Now find your next move.', sideName(other(a.solver)) + ' answered ' + moveWords(o.before, o.uci) + '.' + (told && !phoneOn() ? ' The coach explains it below.' : ''), '');
         else render();
         coachAhead(a);
       }, animMs() + 40);
@@ -21850,6 +22594,7 @@ exports.xoroshiro128 = xoroshiro128;
     }
     var it = addItem({ key: 'wi:' + a.s.ply + ':' + m.uci, kind: 'whatif', uci: m.uci, ply: a.s.ply, label: RL.notation.label(m.before, m.san),
       state: COACH.stateAt(a.p, a.s.ply), opts: { you: a.solver }, hide: true, deep: true });
+    rowDuring([oppNow(a), it]);
     var back = function () {
       if (att !== a || a.phase !== 'reply') return;
       setPos(m.before, { lastMove: prev ? prev.uci : null, animate: true, sound: false });
@@ -22300,13 +23045,15 @@ exports.xoroshiro128 = xoroshiro128;
     setStatus('wrong', you, 'The coach is looking at it.', '');
     var it = addItem({ key: 'review:' + w.ply + ':' + w.uci, kind: 'try', uci: w.uci, ply: w.ply, label: RL.notation.label(w.fen, w.san),
       state: COACH.stateAt(a.p, w.ply), opts: { you: a.solver, tried: true }, deep: true, listed: true });
-    var text = LOGIC.written(a.p, a.solver);
-    if (text) addTextItem(a, text);
-    else a.line().forEach(function (mv) {
-      if (mv.by !== 'him') return;
-      addItem({ key: 'move:' + mv.ply + ':' + mv.uci, kind: 'move', uci: mv.uci, ply: mv.ply, label: RL.notation.label(mv.before, mv.san),
-        state: COACH.stateAt(a.p, mv.ply), opts: { you: a.solver }, listed: true });
+    var text = LOGIC.written(a.p, a.solver), row = [it], theirs = [];
+    if (text) row.push(addTextItem(a, text));
+    a.line().forEach(function (mv) {
+      if (mv.by === 'them') { var oi = oppItem(a, mv); theirs.push(oi); if (!text) row.push(oi); return; }
+      if (text) return;
+      row.push(addItem({ key: 'move:' + mv.ply + ':' + mv.uci, kind: 'move', uci: mv.uci, ply: mv.ply, label: RL.notation.label(mv.before, mv.san),
+        state: COACH.stateAt(a.p, mv.ply), opts: { you: a.solver }, listed: true }));
     });
+    rankRow(text ? row.concat(theirs) : row);
     endParts(a, { line: a.line(), own: null, stored: null }, 'Your miss, then the solution');
     var my = flow;
     it.done = function () {
@@ -22494,6 +23241,8 @@ exports.xoroshiro128 = xoroshiro128;
         coach: coachState(), shownView: ui && !ui.coachBox.hidden ? 'coach' : ui && !ui.plainBox.hidden ? 'plain' : null,
         attempt: att ? att.state() : null,
         status: { icon: status.icon, text: status.text, detail: status.detail, note: status.note },
+        coachNote: ui ? ui.coachNote.textContent : '',
+        jumpIgnored: jumpIgnored,
         task: ui ? { words: ui.taskWords.textContent, short: ui.taskShort.textContent, side: ui.task.getAttribute('data-side'), hidden: !!ui.task.hidden } : null,
         rating: r, change: change, message: view === 'message' ? messageText : '',
         session: sess ? sess.state() : null, repeats: st ? st.repeats : null,
@@ -22551,7 +23300,7 @@ exports.xoroshiro128 = xoroshiro128;
   RL.screens = RL.screens || {};
   RL.screens.puzzles = screen;
   RL.puzzleScreen = { Attempt: Attempt, LOGIC: LOGIC, COACH: COACH, whatIfUsed: whatIfUsed, clockText: clockText, signed: signed, shownChange: shownChange, shownRating: shownRating, missedEndWords: missedEndWords, ownWords: ownWords,
-    itemWords: itemWords, taskWords: taskWords, replyText: replyText };
+    itemWords: itemWords, taskWords: taskWords, replyText: replyText, itemLow: itemLow };
 
   if (typeof document !== 'undefined' && document.addEventListener && RL.util && RL.util.queryParam && RL.util.queryParam('scene') === 'puzzles') {
     var q = RL.util.queryParam;
@@ -28877,7 +29626,7 @@ exports.xoroshiro128 = xoroshiro128;
 (function (RL) {
   'use strict';
 
-  var VERSION = '1.1.3';
+  var VERSION = '1.1.4';
   var MINUTES = [30, 45];
   var LICENCES = [
     { href: 'NOTICES.txt', words: 'NOTICES.txt', about: 'the parts of the game that other people made, and the rules for using them' },
@@ -29439,11 +30188,14 @@ exports.xoroshiro128 = xoroshiro128;
 (function (RL) {
   'use strict';
 
-  var FORMAT = 5;
-  var OLDER = { 3: '1.1.0', 4: '1.1.1' };
+  var FORMAT = 6;
+  var OLDER = { 3: '1.1.0', 4: '1.1.1', 5: '1.1.3' };
+  var OLDER_FILES = { '1.1.0': 'snapshots/16_release_1.1.0.tgz', '1.1.1': 'snapshots/19_release_1.1.1.tgz', '1.1.2': 'snapshots/22_release_1.1.2.tgz',
+    '1.1.3': 'snapshots/25_release_1.1.3.tgz' };
   function oldOf(x) {
     if (!x || !x.stored) return null;
     if (!x.fmt) return '1.0.0';
+    if (x.fmt === 5 && (x.app === '1.1.2' || x.app === '1.1.3')) return x.app;
     return x.fmt < FORMAT ? OLDER[x.fmt] || '1.1.0' : null;
   }
   var ENGINE_BUILD = 'stockfish.js 19.0.2 lite, single thread';
@@ -29494,7 +30246,7 @@ exports.xoroshiro128 = xoroshiro128;
     again: 'RL.gamelog.again(this JSON) makes every explanation again and says which come out the same. By hand: RL.glossary.useSeen(seen), seen = every ' +
       'glossary term except the explanation\'s terms (New words); the bundles its read names ({ keys, fen, start, moves, over, main: { is, sig }, threat, ' +
       'tactics, deep }: each search is the position\'s search of that kind, is: main | review1 | review2); during the game RL.coach.explainMove({ before, ' +
-      'move, after }, opts) (What if?: RL.coach.whatIf({ position, move, after }, opts)); in the review the same with { you }, then RL.review.present(ex, ' +
+      'move, after }, opts) (What if?: RL.coach.whatIf({ position, move, after }, opts)); in the review the same with { you, past }, then RL.review.present(ex, ' +
       'present.mark, present.rule, present.e0, present.e1); a retry not found: RL.screens.review.retryParts.hideAnswer(ex, you); a puzzle\'s item: ' +
       'RL.puzzleScreen.COACH.prepare(ex, { hide, tryRed }); the words: RL.gamelog.words and wordsLines',
     search: 'a search: { lim (its limits), dd (the deepest finished depth), n (positions), ms, bm (best move), L: { depth: [[multipv, depth, seldepth, ' +
@@ -29832,7 +30584,7 @@ exports.xoroshiro128 = xoroshiro128;
       if (i === null || !allLines[i]) return null;
       return stepsOf(allLines[i]).steps.map(function (s) { return s.label; }).join(' ');
     }
-    var view = U.parts(ex, { mode: mode, held: held, more: true, bare: !!o.bare });
+    var view = U.parts(ex, { mode: mode, held: held, more: true, bare: !!o.bare, wait: !!o.wait });
     var open = typeof U.OPEN === 'number' ? U.OPEN : 4;
     var out = { mode: mode, held: held, mark: view.mark.marks.length ? view.mark.label : '', title: view.title || '', detail: view.detail || '',
       parts: [], box: view.box ? { at: view.box.at, words: view.box.words } : null, strip: null, more: !!view.readFull, texts: texts,
@@ -29949,14 +30701,14 @@ exports.xoroshiro128 = xoroshiro128;
     if (w.more && !o.compact) out.push(p + '[Read the full explanation]');
     return out;
   }
-  function viewsOf(ex, fen) {
+  function viewsOf(ex, fen, wait) {
     var any = !!ex && heldAny(ex);
     var v = { held: any };
     v.full = words(ex, { mode: 'full', fen: fen });
     v.short = words(ex, { mode: 'short', fen: fen });
     if (any) {
-      v.fullHeld = words(ex, { mode: 'full', held: true, fen: fen });
-      v.shortHeld = words(ex, { mode: 'short', held: true, fen: fen });
+      v.fullHeld = words(ex, { mode: 'full', held: true, fen: fen, wait: !!wait });
+      v.shortHeld = words(ex, { mode: 'short', held: true, fen: fen, wait: !!wait });
     }
     return v;
   }
@@ -30025,7 +30777,7 @@ exports.xoroshiro128 = xoroshiro128;
   function explanationData(ex, fens, o) {
     o = o || {};
     if (!ex || typeof ex !== 'object') return null;
-    var v = viewsOf(ex, fens && fens.before);
+    var v = viewsOf(ex, fens && fens.before, !!o.wait);
     var shownText = v.full && v.full.texts ? v.full.texts : null;
     var U = panelUtil();
     var plainSec = !!(U && typeof U.plainSection === 'function' && U.plainSection(ex));
@@ -30560,6 +31312,17 @@ exports.xoroshiro128 = xoroshiro128;
     var na = n && uci ? normalize({ fen: n.start, moves: n.moves.concat([uci]) }) : null;
     return na ? { main: !!cachedOf(runner, na, 'main'), whatif: !!cachedOf(runner, na, 'whatif') } : null;
   }
+  function optsOf(opts) {
+    var o = { you: (opts && opts.you) || null, hold: !!(opts && opts.hold) };
+    if (opts && opts.past && typeof opts.past === 'object') o.past = copy(opts.past);
+    return o;
+  }
+  function pastAt(g, ply) {
+    var m = g.moves[ply - 1];
+    if (!m || m.color === g.you || ply < 2) return null;
+    var from = Math.max(0, ply - 3);
+    return { fen: g.moves[from].fenBefore, moves: g.moves.slice(from, ply - 1).map(function (y) { return y.uci; }) };
+  }
   function note(kind, runner, state, uci, opts, p, where, atCall) {
     var at = now();
     var g = null;
@@ -30570,7 +31333,7 @@ exports.xoroshiro128 = xoroshiro128;
       var n = normalize(state);
       var after = n && kind === 'move' ? { fen: n.start, moves: n.moves.concat([uci]) } : null;
       var e = { seq: ++rec.seq, kind: kind, gameId: g.id, ply: g.ply, where: where, at: at, state: copy(typeof state === 'string' ? { fen: state, moves: [] } : state),
-        uci: uci, opts: { you: opts && opts.you || null, hold: !!(opts && opts.hold) }, ex: ex, app: appVersion(), fmt: FORMAT,
+        uci: uci, opts: optsOf(opts), ex: ex, app: appVersion(), fmt: FORMAT,
         sig: { before: sigOf(runner, state), after: kind === 'move' ? (after ? sigOf(runner, after) : null) : whatIfSig(runner, n, uci, atCall, ex) } };
       keepEntry(e);
     }, function () { });
@@ -30894,12 +31657,13 @@ exports.xoroshiro128 = xoroshiro128;
     });
     if (!review && !played && !wordsOnly && RL.coach && typeof RL.coach.explainMove === 'function') {
       steps.push(Promise.resolve().then(function () {
-        var ex = RL.coach.explainMove({ before: keptBundle(before), move: m.uci, after: keptBundle(after) }, { you: you });
+        var past = pastAt(g, ply), o3 = past ? { you: you, past: past } : { you: you };
+        var ex = RL.coach.explainMove({ before: keptBundle(before), move: m.uci, after: keptBundle(after) }, o3);
         var d = explanationData(ex, fens, {});
         d.where = 'searches';
         d.how = 'now';
         d.read = { kind: 'kept' };
-        d.opts = { you: you, hold: false };
+        d.opts = optsOf(o3);
         md.explanations.push(d);
       }).then(null, function (e) { md.explanations.push({ where: 'searches', error: errText(e) }); }));
     }
@@ -31006,7 +31770,7 @@ exports.xoroshiro128 = xoroshiro128;
     if (line) out.push(line);
     return out;
   }
-  function howToLines() {
+  function howToLines(kind) {
     var U = panelUtil(), P = U && Array.isArray(U.PARTS) ? U.PARTS : [], open = U && typeof U.OPEN === 'number' ? U.OPEN : 4;
     var name = function (x) { return x.n + ' ' + x.title; };
     var first = P.filter(function (x) { return x.n <= open; }).map(name), more = P.filter(function (x) { return x.n > open; }).map(name);
@@ -31014,13 +31778,13 @@ exports.xoroshiro128 = xoroshiro128;
       wrap('- Each move starts with MOVE, its number, who played it and the move, as in: MOVE 5 (you, White): d4, your pawn from d2 to d4.', '', '  '),
       wrap('- Under it, the coach\'s words as you saw them, in the coach\'s numbered parts: ' + first.join(' ') + '. Then More: ' + more.join(', ') +
         '. A part with nothing to say is left out.', '', '  '),
-      ['- [waited] marks words the coach kept hidden behind Show me until you moved.'],
+      [kind === 'puzzle' ? '- [waited] marks words the coach kept hidden until the puzzle was over.' : '- [waited] marks words the coach kept hidden behind Show me until you moved.'],
       ['- Why is it checkmate? lists, under a checkmate, why the king cannot get away.'],
       wrap('- ENGINE DETAILS FOR CHECKING, at the end, is for the people who build Rook Lift: you can skip it, but keep it in what you send. To send this log, ' +
         'paste all of it into your message (a saved file: attach it).', '', '  '));
   }
   function headLines(data, title) {
-    var out = [title, RULE.replace(/-/g, '=').slice(0, title.length), ''].concat(howToLines());
+    var out = [title, RULE.replace(/-/g, '=').slice(0, title.length), ''].concat(howToLines(data && data.kind === 'puzzle' ? 'puzzle' : null));
     out.push('');
     out.push('Made: ' + data.made.pacific + ' (Pacific time)' + (data.made.from ? ', from the ' + data.made.from + ' screen' : '') + '. Nothing here was sent anywhere.');
     return out;
@@ -31109,7 +31873,7 @@ exports.xoroshiro128 = xoroshiro128;
     var mode = o.view === 'short' ? 'short' : 'full';
     if (d.old) out.push(p + 'made by Rook Lift ' + (d.old === true ? '1.0.0' : d.old) + ': older words (kept with the game, in this version\'s numbered parts; not compared)');
     var w = v[mode];
-    var lo = { names: !!o.names, features: o.features || false, named: o.named, compact: !!o.compact, marks: !!v.held, fourOnly: !!o.fourOnly };
+    var lo = { names: !!o.names, features: o.features || false, named: o.named, compact: !!o.compact, marks: !!v.held && o.marks !== false, fourOnly: !!o.fourOnly };
     out = out.concat(wordsLines(w, p, lo));
     if (o.shortLine) out.push(p + shortViewWords(v.short, v.full));
     return out;
@@ -31183,8 +31947,9 @@ exports.xoroshiro128 = xoroshiro128;
       '     looks by is: review1 or review2, as main with no deep; RL.gamelog.parts.searchOf turns the JSON block\'s searches back).'];
     if (kind !== 'puzzle') {
       out = out.concat([
-        '  3. During the game: ex = RL.coach.explainMove({ before, move, after }, { you, hold }); a What if?: ex = RL.coach.whatIf({ position,',
-        '     move, after: { fen, start, moves, over, main, deep } }, { you, hold }). In the review: ex = RL.coach.explainMove(..., { you }) on',
+        '  3. During the game: ex = RL.coach.explainMove({ before, move, after }, { you, hold, past }) (past: on the other side\'s move, the two moves',
+        '     before it as its opts or its recipe name them); a What if?: ex = RL.coach.whatIf({ position,',
+        '     move, after: { fen, start, moves, over, main, deep } }, { you, hold }). In the review: ex = RL.coach.explainMove(..., { you, past }) on',
         '     its recipe\'s bundles, then RL.review.present(ex, mark, rule, e0, e1) with its recipe\'s values ("How the review made it"). A',
         '     retry: RL.coach.whatIf on its recipe\'s bundles, then, while he had not found a move, RL.screens.review.retryParts.hideAnswer(ex, you).']);
     } else {
@@ -32244,10 +33009,12 @@ exports.xoroshiro128 = xoroshiro128;
         var fenA = null;
         try { if (fenB && it.uci) { var c3 = new RL.Chess(fenB); RL.notation.play(c3, it.uci); fenA = c3.fen(); } } catch (e) { fenA = null; }
         var isMove = it.kind === 'move' || it.kind === 'opp';
+        var during = it.kind === 'opp' && !!it.during;
         var d = { key: it.key, kind: it.kind, uci: it.uci || null, ply: it.ply, label: it.label, status: it.status, hide: !!it.hide, deep: !!it.deep,
           tryRed: it.tryRed === undefined ? it.kind === 'try' : !!it.tryRed, opts: copy(it.opts || null), sig: it.sig ? copy(it.sig) : null,
           madeForLog: !!it.madeForLog, opened: it.opened === undefined ? null : !!it.opened, fenBefore: fenB, fenAfter: fenA,
-          explanation: it.ex && it.kind !== 'text' ? explanationData(it.ex, { before: fenB, after: fenA }, {}) : null, searches: null };
+          next: it.next && typeof it.next.uci === 'string' ? { fen: it.next.fen || null, uci: it.next.uci, rest: Array.isArray(it.next.rest) ? it.next.rest.slice() : [] } : null, during: during,
+          explanation: it.ex && it.kind !== 'text' ? explanationData(it.ex, { before: fenB, after: fenA }, { wait: during }) : null, searches: null };
         if (it.kind === 'text' || !it.state || !it.uci) { data.items.push(d); return null; }
         var s = { before: null, after: null };
         var sa = d.sig && d.sig.after ? d.sig.after : null;
@@ -32279,7 +33046,10 @@ exports.xoroshiro128 = xoroshiro128;
     return c.fen();
   }
   var ITEM_WORDS = { move: 'your move of the solution, explained at the end', try: 'your try (What if? on it), as shown during the puzzle (the parts that name the best move left out)',
-    end: 'your try, explained in full at the end', opp: 'the other side\'s move after a hint (your best reply held)', whatif: 'What if? before the solve', text: 'the text written ahead' };
+    end: 'your try, explained in full at the end',
+    opp: 'the other side\'s move, explained right after it was played (what names your next move held until the puzzle was over: the coach\'s opts.hold, then COACH.prepare\'s next)',
+    oppEnd: 'the other side\'s move, explained at the end (nothing held)', whatif: 'What if? before the solve', text: 'the text written ahead' };
+  function itemKey(d) { return d.kind === 'try' && !d.hide ? 'end' : d.kind === 'opp' && !d.during ? 'oppEnd' : d.kind; }
   function itemRecipeLines(d, p, o) {
     o = o || null;
     var out = [];
@@ -32291,9 +33061,11 @@ exports.xoroshiro128 = xoroshiro128;
     var hw = d.hide ? (said && said.hide ? ': the best move held back during the puzzle (COACH.hideBest, as above)' : hideWords) : '';
     var rw = d.tryRed ? (d.hide ? ', and ' : ': ') + (said && said.red ? 'the reply red (COACH.redReply, as above)' : redWords) : '';
     if (said) { if (d.hide) said.hide = true; if (d.tryRed) said.red = true; }
+    var nw = d.kind === 'opp' && d.next && d.next.uci ? ', next: ' + d.next.uci : '';
+    var nx = nw ? (hw || rw ? ', and ' : ': ') + 'his next move of the solution, ' + d.next.uci + ', held as well wherever a sentence, an arrow or a line names it (COACH.holdNext)' : '';
     out.push(p + 'How it was made: ' + (isMove ? 'RL.coach.explainMove({ before, move: ' + d.uci + ', after }, ' : 'RL.coach.whatIf({ position, move: ' + d.uci + ', after }, ') +
-      json(opts) + ')' + (d.deep ? ' (the 4-line search of the position after it made first: What if? reads it)' : '') + ', then RL.puzzleScreen.COACH.prepare(ex, { hide: ' + !!d.hide + ', tryRed: ' + !!d.tryRed + ' })' +
-      hw + rw + '.');
+      json(opts) + ')' + (d.deep ? ' (the 4-line search of the position after it made first: What if? reads it)' : '') + ', then RL.puzzleScreen.COACH.prepare(ex, { hide: ' + !!d.hide + ', tryRed: ' + !!d.tryRed + nw + ' })' +
+      hw + rw + nx + '.');
     var B = d.searches ? d.searches.before : null, A = d.searches && d.searches.after ? d.searches.after.all || null : null;
     if (d.sig) {
       var sameAs = function (pick) {
@@ -32388,7 +33160,9 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function andWords(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
   var ITEM_WHO = { move: '', try: '(Your try, as you saw it during the puzzle: the parts that would name the best move were left out.)',
-    end: '(Your try, explained in full at the end.)', opp: '(You asked for a hint, so the coach explained this move and kept your best answer hidden until you moved.)',
+    end: '(Your try, explained in full at the end.)',
+    opp: '(The coach explained this move right after it was played. The lines marked [waited] showed only when the puzzle was over.)',
+    oppEnd: '(The coach explained this move when the puzzle was over.)',
     whatif: '(What if? before you solved it: this move was only tried, not played.)' };
   function itemHead(d, data) {
     var ex = d.explanation || null;
@@ -32400,7 +33174,7 @@ exports.xoroshiro128 = xoroshiro128;
     try { num = fen ? RL.notation.moveNumber(fen).number : null; } catch (e) { num = null; }
     var said = fen && d.uci ? moveWordsOf(fen, d.uci, you) : null;
     var who = mover && you ? (mover === you ? 'you, ' + sideName(mover) : sideName(mover) + ', the other side') : null;
-    var note = ITEM_WHO[d.kind === 'try' && !d.hide ? 'end' : d.kind];
+    var note = ITEM_WHO[itemKey(d)];
     if (!said || !who || num === null) return 'MOVE ' + (d.label || d.key) + ': ' + (mk ? 'Mark: ' + mk : 'No mark') + '.' + (note ? ' ' + note : '');
     return 'MOVE ' + num + ' (' + who + '): ' + said + '. Mark: ' + (mk || 'none') + '.' + (note ? ' ' + note : '');
   }
@@ -32422,8 +33196,8 @@ exports.xoroshiro128 = xoroshiro128;
           d.status === 'failed' ? 'the coach could not explain it' : d.status) + ')');
         return;
       }
-      out.push('  ' + (d.kind === 'try' && d.hide ? 'During the puzzle' : 'At the end') + ' (Full):');
-      out = out.concat(seenBlock(d.explanation, { indent: '    ', shortLine: true, names: o.names, features: o.features }));
+      out.push('  ' + ((d.kind === 'try' && d.hide) || (d.kind === 'opp' && d.during) ? 'During the puzzle' : 'At the end') + ' (Full):');
+      out = out.concat(seenBlock(d.explanation, { indent: '    ', shortLine: true, names: o.names, features: o.features, marks: d.kind === 'opp' ? !!d.during : undefined }));
     });
     return out;
   }
@@ -32453,7 +33227,7 @@ exports.xoroshiro128 = xoroshiro128;
     if (!data.items.length) out.push('  (the coach was not asked: no engine, or nothing to explain)');
     data.items.forEach(function (d) {
       out.push(RULE);
-      out.push('  ' + (d.label || d.key) + ': ' + (ITEM_WORDS[d.kind === 'try' && !d.hide ? 'end' : d.kind] || d.kind) + ' [' + d.key + ', ' + d.status + ']' + (openNote(d) ? ' (' + (d.madeForLog ? 'made for this log' : 'not opened') + ': see its words above)' : ''));
+      out.push('  ' + (d.label || d.key) + ': ' + (ITEM_WORDS[itemKey(d)] || d.kind) + ' [' + d.key + ', ' + d.status + ']' + (openNote(d) ? ' (' + (d.madeForLog ? 'made for this log' : 'not opened') + ': see its words above)' : ''));
       if (d.fenBefore) out.push('    Position before (FEN): ' + d.fenBefore);
       if (d.fenAfter) out.push('    Position after (FEN): ' + d.fenAfter);
       if (d.explanation) out = out.concat(explanationLines(d.explanation, { before: d.fenBefore, after: d.fenAfter }, '    '));
@@ -32478,7 +33252,7 @@ exports.xoroshiro128 = xoroshiro128;
     return out.join('\n') + '\n';
   }
 
-  function itemRank(d, i) { return (d.kind === 'try' ? 0 : d.kind === 'move' ? 2 : d.kind === 'opp' ? 3 : d.kind === 'whatif' ? 4 : 5) * 1000 + i; }
+  function itemRank(d, i) { return (d.kind === 'try' ? 0 : d.kind === 'move' || d.kind === 'opp' ? 2 : d.kind === 'whatif' ? 4 : 5) * 1000 + i; }
   function cuttable(data) {
     return data.items.map(function (d, i) { return { d: d, r: itemRank(d, i) }; })
       .filter(function (x) { return x.d.kind !== 'text' && x.d.explanation && x.d.searches; })
@@ -32576,7 +33350,7 @@ exports.xoroshiro128 = xoroshiro128;
     data.items.forEach(function (d, i) {
       out.push(RULE);
       var ref = P.refs[i];
-      out.push('  ' + (d.label || d.key) + ': ' + (ITEM_WORDS[d.kind === 'try' && !d.hide ? 'end' : d.kind] || d.kind) + ' [' + d.key + ', ' + d.status +
+      out.push('  ' + (d.label || d.key) + ': ' + (ITEM_WORDS[itemKey(d)] || d.kind) + ' [' + d.key + ', ' + d.status +
         (ref ? '; its positions ' + (ref.before || '?') + ' -> ' + (ref.after || '?') : '') + ']');
       if (d.kind === 'text') { out.push('    (its words: HOW IT WORKS above)'); return; }
       if (!d.explanation) { out.push('    (no explanation)'); return; }
@@ -32624,9 +33398,11 @@ exports.xoroshiro128 = xoroshiro128;
     });
     data.items.forEach(function (it, i) {
       if (skip[it.key]) { d.items.push({ key: it.key, kind: it.kind, uci: it.uci, ply: it.ply, label: it.label, status: it.status, omitted: true }); return; }
-      d.items.push({ key: it.key, kind: it.kind, uci: it.uci, ply: it.ply, label: it.label, status: it.status, hide: it.hide, deep: it.deep, tryRed: it.tryRed, opts: it.opts,
+      var lean = { key: it.key, kind: it.kind, uci: it.uci, ply: it.ply, label: it.label, status: it.status, hide: it.hide, deep: it.deep, tryRed: it.tryRed, opts: it.opts,
         sig: packSigs(it.sig || null), madeForLog: !!it.madeForLog, opened: it.opened, fenBefore: it.fenBefore, fenAfter: it.fenAfter,
-        explanation: it.kind === 'text' ? null : leanExplanationJson(it.explanation), searches: P.refs[i] });
+        explanation: it.kind === 'text' ? null : leanExplanationJson(it.explanation), searches: P.refs[i] };
+      if (it.kind === 'opp') { lean.next = it.next || null; lean.during = !!it.during; }
+      d.items.push(lean);
     });
     if ((cut | 0) >= 3) { d.positions = packSearches(d.positions); d.packed = true; d.about += '; packed: ' + PACKED_WORDS; }
     return d;
@@ -32703,9 +33479,9 @@ exports.xoroshiro128 = xoroshiro128;
       over: s.over || (rd && rd.over) || null, main: main, deep: wantDeep ? deep : null };
     return b;
   }
-  function againWords(res, ex, logged, fen, o) {
+  function againWords(res, ex, logged, fen, o, wait) {
     var lines = { full: wordsLines(words(ex, { mode: 'full', fen: fen })), short: wordsLines(words(ex, { mode: 'short', fen: fen })) };
-    if (heldAny(ex)) { lines.fullHeld = wordsLines(words(ex, { mode: 'full', held: true, fen: fen })); lines.shortHeld = wordsLines(words(ex, { mode: 'short', held: true, fen: fen })); }
+    if (heldAny(ex)) { lines.fullHeld = wordsLines(words(ex, { mode: 'full', held: true, fen: fen, wait: !!wait })); lines.shortHeld = wordsLines(words(ex, { mode: 'short', held: true, fen: fen, wait: !!wait })); }
     var same = true;
     if (logged && logged.words && Array.isArray(logged.words.full)) {
       ['full', 'short', 'fullHeld', 'shortHeld'].forEach(function (k) {
@@ -32728,17 +33504,19 @@ exports.xoroshiro128 = xoroshiro128;
     var you = (d.opts && d.opts.you) || (j.game && j.game.you) || 'w';
     useSeen(seenFor(d.terms));
     var ex = null, why = res.why, kind = d.read && d.read.kind ? d.read.kind : d.where === 'review' ? 'basis' : d.where === 'searches' ? 'kept' : 'sig';
+    var past = (d.recipe && d.recipe.past) || (d.opts && d.opts.past) || null;
+    var withPast = function (o0) { if (past) o0.past = past; return o0; };
     if (kind === 'basis') {
       var rc = d.recipe;
       if (!rc || rc.kind !== 'present') { why.push('no recipe kept with it'); return res; }
       if (!RL.review || typeof RL.review.present !== 'function') { why.push('js/review/review.js is not in this page'); return res; }
-      ex = RL.coach.explainMove({ before: bundleByRecipe(P[md.ply - 1], rc.before, why, 'before'), move: md.uci, after: bundleByRecipe(P[md.ply], rc.after, why, 'after') }, { you: rc.you || you });
+      ex = RL.coach.explainMove({ before: bundleByRecipe(P[md.ply - 1], rc.before, why, 'before'), move: md.uci, after: bundleByRecipe(P[md.ply], rc.after, why, 'after') }, withPast({ you: rc.you || you }));
       ex = RL.review.present(ex, rc.mark, rc.rule, rc.e0, rc.e1);
     } else if (kind === 'kept') {
-      ex = RL.coach.explainMove({ before: keptBundle(P[md.ply - 1]), move: md.uci, after: keptBundle(P[md.ply]) }, { you: you });
+      ex = RL.coach.explainMove({ before: keptBundle(P[md.ply - 1]), move: md.uci, after: keptBundle(P[md.ply]) }, withPast({ you: you }));
     } else {
       ex = RL.coach.explainMove({ before: bundleBySig(P[md.ply - 1], d.sig && d.sig.before, why, 'before'), move: md.uci,
-        after: bundleBySig(P[md.ply], d.sig && d.sig.after, why, 'after') }, { you: you, hold: !!(d.opts && d.opts.hold) });
+        after: bundleBySig(P[md.ply], d.sig && d.sig.after, why, 'after') }, withPast({ you: you, hold: !!(d.opts && d.opts.hold) }));
     }
     return againWords(res, ex, d, md.fenBefore, o);
   }
@@ -32789,8 +33567,8 @@ exports.xoroshiro128 = xoroshiro128;
     }
     var C = RL.puzzleScreen && RL.puzzleScreen.COACH;
     if (!C || typeof C.prepare !== 'function') { why.push('js/ui/screens/puzzles.js is not in this page (COACH.prepare)'); return res; }
-    ex = C.prepare(ex, { hide: !!it.hide, tryRed: !!it.tryRed });
-    return againWords(res, ex, e, it.fenBefore, o);
+    ex = C.prepare(ex, { hide: !!it.hide, tryRed: !!it.tryRed, next: it.kind === 'opp' && it.next ? it.next : null });
+    return againWords(res, ex, e, it.fenBefore, o, it.kind === 'opp' && !!it.during);
   }
   function oldWords(v) { return 'made by Rook Lift ' + (v === true || !v ? '1.0.0' : v) + ': older words, not compared (the coach that made these words has changed since)'; }
   function again(j, o) {
@@ -32801,7 +33579,10 @@ exports.xoroshiro128 = xoroshiro128;
       return [{ ref: null, where: null, label: null, same: null, why: ['made by Rook Lift 1.0.0 (log format ' + j.format + '): make its words again with that version\'s files (snapshots/13_release_1.0.0_final.tgz)'] }];
     }
     if (isNum(j.format) && j.format < FORMAT) {
-      return [{ ref: null, where: null, label: null, same: null, why: ['made by Rook Lift 1.1.0 (log format ' + j.format + '): make its words again with that version\'s files (snapshots/16_release_1.1.0.tgz)'] }];
+      var jv = j.version && typeof j.version === 'object' ? j.version.version : j.version;
+      var ov = OLDER[j.format] || '1.1.0', vm = /^(?:Rook Lift )?(1\.1\.[23])(?![0-9])/.exec(String(jv || ''));
+      if (j.format === 5 && vm) ov = vm[1];
+      return [{ ref: null, where: null, label: null, same: null, why: ['made by Rook Lift ' + ov + ' (log format ' + j.format + '): make its words again with that version\'s files (' + (OLDER_FILES[ov] || OLDER_FILES['1.1.0']) + ')'] }];
     }
     if (!RL.coach || typeof RL.coach.explainMove !== 'function' || !panelUtil()) return [{ ref: null, same: false, why: ['the coach or its panel is not in this page'] }];
     var restore = [];
@@ -33431,7 +34212,18 @@ exports.xoroshiro128 = xoroshiro128;
     var mw = find(/^plain\.markWhy$/);
     if (mw >= 0 && ((!label && !created) || label === 'Best' || label === 'Best or Good' || (label && o.rule && !markWhyHolds(list[mw].facts, o.rule)))) put(mw, null);
     var mu = find(/^plain\.markUnsure$/);
-    if (mu >= 0 && !/^(Mistake|Blunder|Mistake or Blunder)$/.test(label || '')) put(mu, null);
+    var badMark = /^(Mistake|Blunder|Mistake or Blunder)$/.test(label || '');
+    if (mu >= 0 && !badMark) put(mu, null);
+    if (mu < 0 && badMark && find(/^plain\.markWhy$/) < 0) {
+      var ones = 0, lastOne = -1, why0 = false;
+      list.forEach(function (s, j) {
+        var f1 = s && s.facts;
+        if (!f1) return;
+        if (f1.part === 1) { ones++; lastOne = j; }
+        if (f1.part === 4 || (f1.part === 3 && !f1.box && (theirs ? /^plain\.mate[A-Z]/.test(s.id) : s.id !== 'plain.calm'))) why0 = true;
+      });
+      if (!why0 && ones >= 1 && ones <= 2) { list.splice(lastOne + 1, 0, say('plain.markUnsure', { you: you, claims: [] }, 1, false, list[lastOne])); changed = true; }
+    }
     var d = find(/^plain\.num\.drop$/);
     if (o.rule) {
       var r = o.rule, mover = ex.mover === 'b' ? 'b' : 'w';
@@ -33798,8 +34590,13 @@ exports.xoroshiro128 = xoroshiro128;
     }
     function explainNow(m) {
       if (!RL.coach || typeof RL.coach.explainMove !== 'function') return null;
-      var bb = bundlesOf(m);
-      try { return RL.coach.explainMove({ before: bb.before, move: m.uci, after: bb.after }, { you: you }); } catch (e) { report('explainMove ' + m.label, e); return null; }
+      var bb = bundlesOf(m), past = pastAt(m);
+      try { return RL.coach.explainMove({ before: bb.before, move: m.uci, after: bb.after }, past ? { you: you, past: past } : { you: you }); } catch (e) { report('explainMove ' + m.label, e); return null; }
+    }
+    function pastAt(m) {
+      if (!m || m.color === you || m.ply < 2) return null;
+      var from = Math.max(0, m.ply - 3);
+      return { fen: moves[from].fenBefore, moves: moves.slice(from, m.ply - 1).map(function (y) { return y.uci; }) };
     }
     function stale(m) { return m.quick && !m.fixed && m.coachSig !== sigOf(m); }
     function finalNext() {
@@ -34069,7 +34866,7 @@ exports.xoroshiro128 = xoroshiro128;
       var mk = m.mark || null;
       var rule = mk && mk.sure ? ruleInfo(m) : null, e0 = evalAt(m.ply - 1), e1 = evalAt(m.ply);
       var out = present(ex, mk, rule, e0, e1);
-      keep(out, { kind: 'present', ply: m.ply, move: m.uci, you: you, before: readOf(bundleAt(m.ply - 1), positions[m.ply - 1]),
+      keep(out, { kind: 'present', ply: m.ply, move: m.uci, you: you, past: pastAt(m), before: readOf(bundleAt(m.ply - 1), positions[m.ply - 1]),
         after: readOf(bundleAt(m.ply), positions[m.ply]), mark: mk ? copy(mk) : null, rule: rule ? copy(rule) : null,
         e0: e0 ? copy(e0) : null, e1: e1 ? copy(e1) : null });
       return out;
@@ -35845,7 +36642,7 @@ exports.xoroshiro128 = xoroshiro128;
         claims: [{ kind: 'rules', move: 'b7b8q', says: 'promotes:q' }] },
       { id: 'A6', words: 'Your king is in check (the red ring): Black\'s queen on h4 attacks it. Stop the check at once: move your king, or put a piece in the way. The board takes no other move.',
         board: { moves: ['e2e4', 'e7e5', 'f2f4', 'd8h4'] }, point: { board: true }, teaches: ['check', 'checks', 'attack', 'attacks', 'attacked', 'safe square'],
-        task: { kind: 'any' }, after: 'Done: your king is out of check. A king may only go to a safe square, where no black piece attacks it.',
+        task: { kind: 'any' }, after: 'Done: your king is out of check. A king may only go to a safe square, where no black piece attacks it. No side may leave its own king in check.',
         claims: [{ kind: 'rules', says: 'in-check' }, { kind: 'rules', says: 'check-by:h4' }, { kind: 'rules', says: 'answers:2' }, { kind: 'game', says: 'board:check-ring-red' }] },
       { id: 'A7', words: 'Checkmate: your queen on f7 attacks Black\'s king, and nothing can stop it. The king cannot take your queen: your bishop on c4 protects her. The game is over, and you win.',
         board: { moves: P.mate.concat(['h5f7']) }, point: { board: true }, teaches: ['checkmate', 'checkmates'],
@@ -36009,7 +36806,7 @@ exports.xoroshiro128 = xoroshiro128;
       { id: 'E6', words: 'A puzzle you miss comes back after 5 more puzzles. Then it comes back 1, 3 and 7 days later. Each time, solve it with no wrong move and no help. After the last time, it stops.',
         board: { example: 'E' }, picture: 'missed', point: { el: 'picture' },
         claims: [{ kind: 'game', says: 'config:repeat_after=5' }, { kind: 'game', says: 'config:repeat_days=1,3,7' }, { kind: 'game', says: 'puzzles:repeat-ends' }] },
-      { id: 'E7', words: 'After a puzzle the coach explains it with the same numbered parts.',
+      { id: 'E7', words: 'After a puzzle the coach explains it with the same numbered parts. The coach explains Black\'s moves too, right after each one.',
         board: { example: 'E-solved' }, coach: 'E-solved', point: { panel: 'title' }, claims: [{ kind: 'rules', says: 'checkmate' }] },
     ] },
 
@@ -38161,7 +38958,7 @@ exports.xoroshiro128 = xoroshiro128;
 ;
 (function (RL) {
   'use strict';
-  var BUILD = '1.1.3-4cf94d0c3dcce3b7';
+  var BUILD = '1.1.4-f6ab320064a22f6f';
   var MSG_SKIP_WAITING = 'rooklift-skip-waiting';
   var CHECK_GAP_MS = 5000;
   var UPDATE_WORDS = 'A new version of Rook Lift is ready. Your progress stays.';

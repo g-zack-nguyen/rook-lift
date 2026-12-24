@@ -30,14 +30,32 @@ No account, no ads and no tracking: the game sends nothing anywhere. After the f
 computer opponents and the coach included. When a new version is out, the game shows **A new version of Rook Lift is
 ready. Your progress stays.** with an **Update now** button and a **Later** button; your progress stays either way.
 
-## Release notes for 1.1.3
+## Release notes for 1.1.4
 
 New in this version:
 
+- **The pawn is a bit bigger.** It is taller than in 1.1.3, with a bigger head and a wider base. It is still the
+  smallest piece on the board, and still easy to tell from the bishop. The other pieces are drawn as before.
+- **In puzzles, the coach explains the other side's moves too.** Right after each move of the other side, the first
+  one included, the coach explains it in the same numbered parts as the computer's moves in a coached game (the timed
+  run has no coach until it ends, as before). Whatever would give your next move away waits until the puzzle is over,
+  or until you press **See the solution**. Then everything shows, and the puzzle log has the other side's moves too.
+- **Why the other side did not take your piece.** When the other side leaves a piece of yours that you would expect it
+  to take, a box says why, in puzzles, in coached games and in the review. Sometimes the take is not allowed: "Black's
+  pawn on g7 cannot take your pawn on f6. That would put Black's king in check from your queen on g4." Sometimes it is
+  allowed but loses, and the box says what you would take, or how you would checkmate. Where the coach is not sure
+  why, it says nothing.
+- **Threats and pins in plain words.** When a move threatens checkmate on the next move, the coach says so ("Next,
+  your queen on g4 wants to checkmate Black on g7."), and a box says why it would be checkmate. When a piece cannot
+  move because its own king would then be in check, the coach says that too. Lesson A now says the rule: no side may
+  leave its own king in check.
+
+New in 1.1.3 (here too if you never had 1.1.3):
+
 - **The bishop and the pawn look different.** Both are drawn again, in the same black and white style as the other
   pieces. The bishop is now taller, with a pointed top that has a deep cut in one side and a small ball on its point.
-  The pawn is now short and plain: a round head with no collar, on a narrower base. It is the smallest piece on the
-  board. The king, the queen, the rook and the knight are drawn as before.
+  The pawn is now short and plain: a round head with no collar, on a narrower base (since 1.1.4 a bit bigger, as
+  above). It is the smallest piece on the board. The king, the queen, the rook and the knight are drawn as before.
 - **Pause.** In a game with a clock, **Pause** stops both clocks, yours and the computer's, and the computer waits. A
   box covers the board and the moves are hidden, so you cannot study the position while the clocks are stopped. Offer
   a draw, Resign, Undo and Turn the board wait too. Press **Go on** when you are ready. If you close Rook Lift while
@@ -132,12 +150,13 @@ New in 1.1.0 (here too if you never had 1.1.0):
 - **The review's key moments are lettered** A, B, C, on their buttons and on the graph, so a number beside the coach
   always means one of its parts.
 
-**Your progress carries over,** from 1.0.0, 1.1.0, 1.1.1 and 1.1.2. The first time this version starts, it keeps
-your ratings, your daily plan and streak, your games and their reviews, your settings and your lessons, with nothing
-lost (from 1.0.0, a copy of the old save stays on the device too, and Today shows the Tutorial card in place of the
-offer). If you had begun lesson A or lesson C and not finished it, it starts again from its first step (each got a new
-step in 1.1.2, and lesson A one more in 1.1.3). A save code from 1.0.0, 1.1.0, 1.1.1 or 1.1.2 imports into this
-version, but a 1.0.0 page cannot read a save code from this version: update every device before you move a save code.
+**Your progress carries over,** from 1.0.0, 1.1.0, 1.1.1, 1.1.2 and 1.1.3. The first time this version starts, it
+keeps your ratings, your daily plan and streak, your games and their reviews, your settings and your lessons, with
+nothing lost (from 1.0.0, a copy of the old save stays on the device too, and Today shows the Tutorial card in place
+of the offer). If you had begun lesson A or lesson C and not finished it, it starts again from its first step (each
+got a new step in 1.1.2, and lesson A one more in 1.1.3). A save code from 1.0.0, 1.1.0, 1.1.1, 1.1.2 or 1.1.3 imports
+into this version, but a 1.0.0 page cannot read a save code from this version: update every device before you move a
+save code.
 
 Still in the game from 1.0.0:
 
@@ -161,12 +180,13 @@ from real games), and each claim it made (a move called best, a mark such as Mis
 plan, an evaluation, a line of moves, and each fact of the plain sentences, such as "Black's knight on c6 can take
 your pawn on d4 for free." or "Your rook keeps Black's king off d7 and f8.") was checked against the full chess
 engine, searching much deeper, or, for what stands on the board, against the rules of chess. This was measured on
-December 21, 2026. In 19 of the 2,000 positions (about 1 in 100), the full engine disagreed with at least one of its
-claims: 49 of its 45,753 claims in all (about 1 in 930). Every kind of claim the test checks was counted, including
-what a line of moves wins, when it says the other side has a strong answer, each fact behind a checkmate, and every
-sentence under More and in the move log. On the same 2,000 positions, 1.1.1's coach was also wrong in 19 (about 1 in
-100), with 48 of its 41,314 claims (about 1 in 860): this version has more claims to check, because it now says how
-for each result, and it is wrong in as many positions, with one more wrong claim.
+December 24, 2026. In 19 of the 2,000 positions (about 1 in 100), the full engine disagreed with at least one of its
+claims: 49 of its 47,333 claims in all (about 1 in 960). Every kind of claim the test checks was counted, including
+what a line of moves wins, when it says the other side has a strong answer, each fact behind a checkmate, why the
+other side did not take your piece, and every sentence under More and in the move log. On the same 2,000 positions,
+1.1.3's coach was also wrong in 19 (about 1 in 100), with 49 of its 45,753 claims (about 1 in 930): this version has
+more claims to check, because it now says more (why the other side did not take your piece, threats of checkmate, and
+pins), and it is wrong in as many positions, with as many wrong claims.
 
 **The puzzle explanations written ahead** (for 3,000 puzzles). In the last independent reading of 120 of them, each
 read against the board and the full engine, 3 had one wrong sentence (a wrong reason, or a false word about the board)
@@ -177,7 +197,7 @@ This version has the same explanations and shows them in the coach's numbered pa
 ## These files
 
 The finished game: 23 files in one folder, no sub-folders. A new version replaces all of them at once.
-Version 1.1.3 (build 1.1.3-4cf94d0c3dcce3b7).
+Version 1.1.4 (build 1.1.4-f6ab320064a22f6f).
 
 - `index.html`, `game.js`, `game.css`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: Rook Lift itself: its page, its code, its look, its offline copy and its icons. All rights reserved (`LICENSE.txt`). Inside `game.js` is chess.js, the rules of chess, under the BSD 2-Clause License (`NOTICES.txt`).
 - `puzzles.js`: the puzzles: public domain (CC0 1.0).

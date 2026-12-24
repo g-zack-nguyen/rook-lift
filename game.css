@@ -478,6 +478,10 @@ html.rl-phone .rl-coach-side { font-size: 16px; }
 .rl-coach-why { display: grid; gap: 6px; margin-top: 2px; padding: 8px 11px 9px; border: 1px solid var(--rl-line); border-radius: 8px; background: #F6F4EF; }
 .rl-coach .rl-coach-why-head { font-size: 16px; line-height: 1.3; font-weight: 700; }
 html.rl-phone .rl-coach .rl-coach-why-head { font-size: 17px; }
+
+.rl-coach-held--wait .rl-coach-held-words { flex-basis: auto; }
+.rl-coach-why > .rl-coach-see--box { margin-top: 2px; }
+.rl-coach-foot:empty { display: none; }
 .rl-screen--puzzles {
   --rl-pz-up: #17653A;
   --rl-pz-up-bg: #E1F1E7;
@@ -548,6 +552,7 @@ html.rl-phone .rl-coach .rl-coach-why-head { font-size: 17px; }
 .rl-pz-status-icon svg { width: 100%; height: 100%; }
 .rl-pz-detail { margin: -4px 0 0; color: var(--rl-ink); }
 .rl-pz-detail:empty { display: none; }
+.rl-pz-coachnote { display: none; margin: 0; color: var(--rl-ink); }
 .rl-pz-note { margin: 0; font-size: 14px; color: var(--rl-ink-soft); }
 .rl-pz-note:empty { display: none; }
 .rl-pz-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -670,6 +675,11 @@ html.rl-phone .rl-pz-view--puzzle > .rl-pz-actions {
   flex-wrap: nowrap; background: var(--rl-paper);
 }
 html.rl-phone .rl-pz-view--puzzle > .rl-pz-detail { margin: 0; }
+html.rl-phone .rl-pz-view--puzzle > .rl-pz-coachnote:not(:empty) { display: block; }
+html.rl-phone .rl-pz-panel.is-puzzle.is-fresh { gap: 10px; }
+html.rl-phone .rl-pz-panel.is-puzzle.is-fresh > .rl-pz-view--puzzle { display: contents; }
+html.rl-phone .rl-pz-panel.is-puzzle.is-fresh > .rl-pz-modes, html.rl-phone .rl-pz-panel.is-puzzle.is-fresh > .rl-pz-rating { order: 1; }
+html.rl-phone .rl-pz-panel.is-puzzle.is-fresh > .rl-pz-view--puzzle > .rl-pz-solution { order: 2; }
 html.rl-phone .rl-pz-view--puzzle.is-moved .rl-pz-task-words { display: none; }
 html.rl-phone .rl-pz-view--puzzle.is-moved .rl-pz-task-short { display: inline; }
 @media (max-width: 400px) {
