@@ -1,4 +1,4 @@
-/* Rook Lift 1.1.2: the 62 scripts of the game in the order of its index.html (chess.js 1.4.0 among them: BSD 2-Clause License, its notice below and NOTICES.txt), then the offline part of this folder. */
+/* Rook Lift 1.1.3: the 62 scripts of the game in the order of its index.html (chess.js 1.4.0 among them: BSD 2-Clause License, its notice below and NOTICES.txt), then the offline part of this folder. */
 (function (RL) {
   'use strict';
 
@@ -118,6 +118,7 @@
     play_tick_ms: { value: 100, min: 20, max: 1000, step: 10 },
     play_low_time_ms: { value: 20000, min: 0, max: 120000, step: 1000 },
     play_pick_wait_ms: { value: 120000, min: 10000, max: 600000, step: 5000 },
+    play_undo_serious: { value: 1, min: 0, max: 2, step: 1 },
     beginner1_depth: { value: 1, min: 1, max: 6, step: 1 },
     beginner1_lines: { value: 10, min: 2, max: 40, step: 1 },
     beginner1_s: { value: 0.26, min: 0.02, max: 2, step: 0.005 },
@@ -5394,8 +5395,8 @@ exports.xoroshiro128 = xoroshiro128;
   var COLLAR = rbox(24.5, 69, 75.5, 80.5, 0);
 
   var F = {
-    p: [47, 10.3, 80, 22.7],
-    b: [60, 10.3, 80, 22.1],
+    p: [52, 8.5, 81.5, 19.5],
+    b: [64, 9, 80, 21.5],
     q: [53, 12.4, 80, 23.2],
     k: [53, 12.4, 80, 23.2],
   };
@@ -5404,12 +5405,10 @@ exports.xoroshiro128 = xoroshiro128;
   var SHAPES = {
     p: [
       { kind: 'body', d: flare(F.p[0], F.p[1], F.p[2], F.p[3]), join: 'miter' },
-      { kind: 'body', d: rbox(23, 79.5, 77, 91, 0), join: 'miter' },
-      { kind: 'body', d: rbox(34, 40, 66, 48.5, 0), join: 'miter' },
-      { kind: 'body', d: circle(50, 27.5, 13.8), join: 'round' },
-      { kind: 'joint', d: across(79.5, half('p', 79.5)) },
-      { kind: 'joint', d: across(48.5, half('p', 48.5)) },
-      { kind: 'joint', d: 'M44.9,40.6A13.8,13.8 0 0 0 55.1,40.6' },
+      { kind: 'body', d: rbox(27.5, 81, 72.5, 91, 0), join: 'miter' },
+      { kind: 'body', d: circle(50, 45, 12.5), join: 'round' },
+      { kind: 'joint', d: across(81, half('p', 81)) },
+      { kind: 'joint', d: 'M43.1,55.42A12.5,12.5 0 0 0 56.9,55.42' },
     ],
     r: [
       { kind: 'body', d: 'M30.5,34L28.5,70H71.5L69.5,34Z', join: 'miter' },
@@ -5424,14 +5423,15 @@ exports.xoroshiro128 = xoroshiro128;
     b: [
       { kind: 'body', d: flare(F.b[0], F.b[1], F.b[2], F.b[3]), join: 'miter' },
       { kind: 'body', d: BASE, join: 'miter' },
-      { kind: 'body', d: rbox(34, 52.5, 66, 60.5, 0), join: 'miter' },
-      { kind: 'body', d: 'M50,17C60.5,24 68,32 68,41C68,49.8 60,55.5 50,55.5C40,55.5 32,49.8 32,41C32,32 39.5,24 50,17Z', join: 'miter' },
-      { kind: 'body', d: circle(50, 12.6, 5), join: 'round' },
-      { kind: 'line', d: 'M58.6,28.2L46.4,40.4', cap: 'butt' },
+      { kind: 'body', d: 'M50,16C51.88,18.11 55.82,23.36 58.93,26.18L45,42.5L65.09,34.45C67.2,35.6 69,37.2 69,40C69,50.5 61.02,59 50,59' +
+        'C38.98,59 31,50.5 31,40C31,28.5 46,20.5 50,16Z', join: 'miter' },
+      { kind: 'body', d: rbox(33, 57, 67, 65.5, 0), join: 'miter' },
+      { kind: 'body', d: circle(50, 12.5, 5.5), join: 'round' },
       { kind: 'joint', d: across(79.5, half('b', 79.5)) },
-      { kind: 'joint', d: across(60.5, half('b', 60.5)) },
-      { kind: 'joint', d: 'M36.6,52.5C40.5,54.6 45,55.5 50,55.5C55,55.5 59.5,54.6 63.4,52.5' },
-      { kind: 'joint', d: 'M46.6,16.5A5,5 0 0 0 53.4,16.5' },
+      { kind: 'joint', d: across(65.5, half('b', 65.5)) },
+      { kind: 'joint', d: 'M42.87,57H57.13' },
+      { kind: 'joint', d: 'M47.4,17.35A5.5,5.5 0 0 0 52.6,17.35' },
+      { kind: 'joint', d: 'M45.81,41.92L56.67,34.19' },
     ],
     n: [
       { kind: 'body', d: 'M29.7,71C28.6,63 34.6,56.5 43.2,52.5C38.4,56.5 31.3,59.8 24.1,59.6C18.5,59.4 15.3,55.6 15.9,50.8' +
@@ -23920,8 +23920,9 @@ exports.xoroshiro128 = xoroshiro128;
   var KINDS = ['coached', 'serious'];
   var RETRIES = 3;
   var PIECES = { p: 0, n: 0, b: 0, r: 0, q: 0 };
+  var PAUSE = 'player';
   var OWN = ['id', 'app', 'status', 'kind', 'level', 'human', 'control', 'startFen', 'started', 'ended', 'moves', 'result', 'clocks',
-    'finalFen', 'drawOffers', 'analysis'];
+    'finalFen', 'drawOffers', 'analysis', 'paused', 'takeBacks', 'practice'];
   function othersOf(rec) {
     var out = {};
     if (rec && typeof rec === 'object' && !Array.isArray(rec)) {
@@ -24012,6 +24013,8 @@ exports.xoroshiro128 = xoroshiro128;
     this.ended = null;
     this.left = this.timed ? { w: this.control.baseMs, b: this.control.baseMs } : null;
     this.drawOffers = [];
+    this.takeBacks = [];
+    this.practice = false;
     this.saveError = null;
     this.savedAt = null;
     this._others = {};
@@ -24027,6 +24030,7 @@ exports.xoroshiro128 = xoroshiro128;
       on: o.analyse === undefined ? (this.kind === 'serious' && can) : (!!o.analyse && can),
       engine: engine, runner: runner, via: runner ? 'coach' : engine ? 'engine' : null,
       tag: 'review:' + this.id, done: {}, queued: {}, tries: {}, pending: 0, stored: 0, failed: null,
+      gen: 0,
     };
   }
   Session.seq = 0;
@@ -24146,6 +24150,7 @@ exports.xoroshiro128 = xoroshiro128;
         control: { id: this.control.id, baseMs: this.control.baseMs, incMs: this.control.incMs }, result: copy(res), ms: ms,
         plies: this.moves.length, mine: mine, fromPosition: this.startFen !== RL.chessjs.DEFAULT_POSITION,
         started: this.started, at: res.at, blunders: null,
+        takeBacks: this.takeBacks.length, practice: !!this.practice,
       });
     } catch (e) { }
   };
@@ -24258,6 +24263,84 @@ exports.xoroshiro128 = xoroshiro128;
     });
   };
 
+  function undoSerious() {
+    var v;
+    try { v = RL.tune('play_undo_serious'); } catch (e) { v = 1; }
+    return v === 0 || v === 2 ? v : 1;
+  }
+  Session.prototype.undoRule = function () {
+    if (this.kind !== 'serious') return 'free';
+    var v = undoSerious();
+    return v === 0 ? 'off' : v === 2 ? 'free' : 'practice';
+  };
+  Session.prototype.undoTo = function () {
+    if (this.status !== 'playing') return -1;
+    for (var k = this.moves.length - 1; k >= 0; k--) if (this.moves[k].color === this.human) return k;
+    return -1;
+  };
+  Session.prototype.canTakeBack = function () {
+    return this.undoRule() !== 'off' && !this._drawAsking && this.undoTo() >= 0;
+  };
+  Session.prototype.undoMakesPractice = function () { return this.undoRule() === 'practice' && !this.practice; };
+  Session.prototype.clockAt = function (color, ply) {
+    if (!this.left) return null;
+    for (var i = Math.min(ply, this.moves.length) - 1; i >= 0; i--) {
+      var m = this.moves[i];
+      if (m.color === color && isNum(m.left)) return m.left;
+    }
+    return this.control.baseMs;
+  };
+  Session.prototype.takeBack = function () {
+    if (!this.canTakeBack()) return null;
+    var to = this.undoTo(), t = now();
+    var stood = this.left ? { w: Math.round(this.clock('w')), b: Math.round(this.clock('b')) } : null;
+    this._stopRun();
+    var taken = this.moves.slice(to);
+    var back = this.left ? { w: this.clockAt('w', to), b: this.clockAt('b', to) } : null;
+    var chess = new RL.Chess(this.startFen);
+    for (var i = 0; i < to; i++) {
+      if (!RL.notation.play(chess, this.moves[i].uci)) throw new Error('session.takeBack: move ' + (i + 1) + ' does not replay');
+    }
+    this.chess = chess;
+    this.moves = this.moves.slice(0, to);
+    if (this.left) this.left = { w: back.w, b: back.b };
+    this._used = 0;
+    this._since = null;
+    var dropped = this.drawOffers.filter(function (d) { return d.ply > to; });
+    this.drawOffers = this.drawOffers.filter(function (d) { return d.ply <= to; });
+    var made = this.undoMakesPractice();
+    if (made) this.practice = true;
+    var entry = { n: this.takeBacks.length + 1, at: t, ply: to, fen: chess.fen(), moves: copy(taken), clocks: stood,
+      back: back ? { w: Math.round(back.w), b: Math.round(back.b) } : null, drawOffers: copy(dropped), practice: made };
+    this.takeBacks.push(entry);
+    this._dropAnalysis(to, to + taken.length);
+    this._startRun();
+    this._emit('takeback', copy(entry));
+    this.save();
+    return copy(entry);
+  };
+  Session.prototype._dropAnalysis = function (to, upTo) {
+    var a = this.analysis, busy = false, had = false;
+    a.gen++;
+    Object.keys(a.done).forEach(function (k) { if (+k > to) { delete a.done[k]; had = true; } });
+    Object.keys(a.queued).forEach(function (k) { if (+k > to) { delete a.queued[k]; busy = true; } });
+    Object.keys(a.tries).forEach(function (k) { if (+k > to) delete a.tries[k]; });
+    if (busy) {
+      Object.keys(a.queued).forEach(function (k) { if (a.tries[k] > 0) a.tries[k]--; });
+      try {
+        if (a.runner && typeof a.runner.cancelAhead === 'function') a.runner.cancelAhead();
+        else if (a.engine && typeof a.engine.cancel === 'function') a.engine.cancel(a.tag);
+      } catch (e) { }
+    }
+    if (a.on || had) for (var p = to + 1; p <= upTo; p++) this._markGone(p);
+    this._queueAnalysis();
+  };
+  Session.prototype._markGone = function (ply) {
+    var store = this.store;
+    if (!store || typeof store.putAnalysis !== 'function') return;
+    try { Promise.resolve(store.putAnalysis(analysisKey(this.id, ply), { v: 1, gone: 'undo', at: now() })).then(null, function () { }); } catch (e) { }
+  };
+
   Session.prototype.requestAt = function (ply) {
     var n = Math.max(0, Math.min(ply, this.moves.length)), k = -1;
     for (var i = 0; i < n; i++) if (this.moves[i].piece === 'p' || this.moves[i].captured) k = i;
@@ -24290,7 +24373,9 @@ exports.xoroshiro128 = xoroshiro128;
     var self = this, a = this.analysis;
     var req = this.requestAt(ply);
     var search = { multipv: RL.tune('play_review_multipv'), depth: RL.tune('play_review_depth'), nodes: RL.tune('play_review_nodes') };
-    a.queued[ply] = true;
+    var tok = { gen: a.gen, fen: this.fenAt(ply), settled: false };
+    var stale = function () { return tok.gen !== a.gen && !(ply <= self.moves.length && self.fenAt(ply) === tok.fen); };
+    a.queued[ply] = tok;
     a.tries[ply] = (a.tries[ply] || 0) + 1;
     a.pending++;
     var p;
@@ -24304,8 +24389,10 @@ exports.xoroshiro128 = xoroshiro128;
     } catch (e) { p = Promise.reject(e); }
     Promise.resolve(p).then(function (res) {
       a.pending--;
-      delete a.queued[ply];
+      tok.settled = true;
+      if (a.queued[ply] === tok) delete a.queued[ply];
       if (!res) return null;
+      if (stale()) return null;
       var value = a.runner ? {
         v: 1, game: self.id, ply: ply, fen: res.fen, via: 'coach', state: { fen: res.start, moves: (res.moves || []).slice() },
         over: res.over || null, bestmove: res.main && res.main.bestmove ? res.main.bestmove : null,
@@ -24318,13 +24405,15 @@ exports.xoroshiro128 = xoroshiro128;
       };
       var put = self.store && typeof self.store.putAnalysis === 'function' ? self.store.putAnalysis(analysisKey(self.id, ply), value) : Promise.resolve();
       return Promise.resolve(put).then(function () {
+        if (stale()) { self._markGone(ply); return; }
         a.done[ply] = true;
         a.stored++;
         self._emit('analysis', { ply: ply, stored: a.stored });
         if (self.status === 'over' && !a.pending) self.save();
       });
     }).then(null, function (err) {
-      if (a.queued[ply]) { a.pending--; delete a.queued[ply]; }
+      if (!tok.settled) { a.pending--; tok.settled = true; }
+      if (a.queued[ply] === tok) delete a.queued[ply];
       if (!a.failed) {
         a.failed = errText(err);
         self._emit('analysis', { ply: ply, failed: a.failed });
@@ -24364,6 +24453,8 @@ exports.xoroshiro128 = xoroshiro128;
         search: !a.on ? null : a.runner ? { bundle: 'coach (main, threat, tactics)' }
           : { multipv: RL.tune('play_review_multipv'), depth: RL.tune('play_review_depth'), nodes: RL.tune('play_review_nodes') },
       },
+      paused: (this.status === 'playing' || this.status === 'ready') && !!this._pauses[PAUSE],
+      takeBacks: copy(this.takeBacks), practice: !!this.practice,
     };
     var others = this._others || {};
     Object.keys(others).forEach(function (k) { if (OWN.indexOf(k) < 0) out[k] = copy(others[k]); });
@@ -24423,6 +24514,9 @@ exports.xoroshiro128 = xoroshiro128;
       }
     }
     s.drawOffers = Array.isArray(rec.drawOffers) ? copy(rec.drawOffers).filter(function (d) { return d && isNum(d.ply); }) : [];
+    if (rec.paused === true) s._pauses[PAUSE] = true;
+    s.takeBacks = Array.isArray(rec.takeBacks) ? copy(rec.takeBacks).filter(function (t) { return t && typeof t === 'object' && isNum(t.ply); }) : [];
+    s.practice = rec.practice === true;
     s.keepOthers(rec);
     var plies = rec.analysis && Array.isArray(rec.analysis.plies) ? rec.analysis.plies : [];
     plies.forEach(function (p) { if (isNum(p)) s.analysis.done[p] = true; });
@@ -24508,6 +24602,8 @@ exports.xoroshiro128 = xoroshiro128;
     endWords: endWords,
     lastOf: lastOf,
     pastWords: pastWords,
+    PAUSE: PAUSE,
+    undoSerious: undoSerious,
     OWN: OWN.slice(),
     Session: Session,
   };
@@ -24526,6 +24622,17 @@ exports.xoroshiro128 = xoroshiro128;
   var MOUNT_ATTR = 'data-rl-coach-mount';
   var NO_LEVELS = 'The computer players are not in this version of the game yet.';
   var BAD_START = 'A game cannot start from that position. Pick your choices and start from the usual position.';
+  var PAUSE = (RL.session && RL.session.PAUSE) || 'player';
+  var PAUSED_WORDS = 'You paused the game. Both clocks are stopped, yours and the computer\'s, and the computer waits. Press Go on when you are ready.';
+  var PAUSED_STATUS = 'Paused: both clocks are stopped until you press Go on.';
+  var UNDO_ASK = 'Undo makes this a practice game: it will not count toward your game rating.';
+  var PRACTICE_NOW = 'You used Undo in this serious game, so it is a practice game: it will not count toward your game rating.';
+  var PRACTICE_OVER = 'You used Undo in this serious game, so it was a practice game: it did not count toward your game rating.';
+  var MOVES_HIDDEN = 'The moves are hidden while the game is paused.';
+  var MOVES_HIDDEN_ASK = 'The moves are hidden until you answer the question on the board.';
+  var COACH_HIDDEN = 'The coach is hidden while the game is paused.';
+  function waitsWords(name) { return name + ' waits for your answer.'; }
+  var ASK_HOLD_MS = 500, SHIFT_MS = 500;
 
   var app = null, view = null, mode = 'setup';
   var choice = { level: null, control: 'none', kind: 'coached', side: 'either' };
@@ -24629,6 +24736,65 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function show(node, on) { if (node) node.hidden = !on; }
   function setText(node, text) { if (node && node.textContent !== text) node.textContent = text; }
+  function phoneOn() { return !!(RL.phone && typeof RL.phone.isOn === 'function' && RL.phone.isOn()); }
+
+  var shift = { at: -1e15, before: null, ignored: 0, sx: 0, sy: 0 };
+  function nowMs() { return RL.clock.now(); }
+  function scrollNow() {
+    var w = typeof window !== 'undefined' ? window : null;
+    return [w && typeof w.scrollX === 'number' ? w.scrollX : 0, w && typeof w.scrollY === 'number' ? w.scrollY : 0];
+  }
+  function places() {
+    var out = [];
+    if (!view || !view.game || !view.game.guard) return out;
+    view.game.guard.forEach(function (b) {
+      if (!b || typeof b.getBoundingClientRect !== 'function') return;
+      var q;
+      try { q = b.getBoundingClientRect(); } catch (e) { return; }
+      if (q && q.width > 0 && q.height > 0) out.push({ b: b, l: q.left, t: q.top, r: q.right, d: q.bottom });
+    });
+    return out;
+  }
+  function notePlaces(before) {
+    if (!before) return;
+    var moved = places().some(function (p) {
+      for (var i = 0; i < before.length; i++) {
+        var q = before[i];
+        if (q.b === p.b) return Math.abs(q.l - p.l) > 1 || Math.abs(q.t - p.t) > 1 || Math.abs(q.r - p.r) > 1 || Math.abs(q.d - p.d) > 1;
+      }
+      return true;
+    });
+    if (!moved) return;
+    var t = nowMs(), sc = scrollNow();
+    if (!(shift.before && t - shift.at >= 0 && t - shift.at < 50)) shift.before = before;
+    shift.at = t;
+    shift.sx = sc[0];
+    shift.sy = sc[1];
+  }
+  function pressTaken(b, ev) {
+    if (!ev || !shift.before || !(ev.detail > 0) || typeof ev.clientX !== 'number' || typeof ev.clientY !== 'number') return true;
+    if (!view || view.game.guard.indexOf(b) < 0) return true;
+    var age = nowMs() - shift.at, sc = scrollNow();
+    if (age < 0 || age > SHIFT_MS) return true;
+    if (Math.abs(sc[0] - shift.sx) > 1 || Math.abs(sc[1] - shift.sy) > 1) return true;
+    var x = ev.clientX, y = ev.clientY, mine = false, other = false;
+    shift.before.forEach(function (q) {
+      if (x < q.l || x > q.r || y < q.t || y > q.d) return;
+      if (q.b === b) mine = true; else other = true;
+    });
+    if (other && !mine) { shift.ignored++; return false; }
+    return true;
+  }
+  function guarded(fn) {
+    return function (ev) {
+      if (!pressTaken(this, ev)) {
+        try { if (ev && typeof ev.preventDefault === 'function') ev.preventDefault(); } catch (e) { }
+        return undefined;
+      }
+      return fn.apply(this, arguments);
+    };
+  }
+  function askHeld() { var c = cur; return !!(c && c.undoAsk && nowMs() - (c.undoAskAt || 0) < ASK_HOLD_MS); }
   function king(side) {
     var span = el('span', 'rl-pg-king');
     span.setAttribute('aria-hidden', 'true');
@@ -24836,8 +25002,22 @@ exports.xoroshiro128 = xoroshiro128;
     pausedCard.appendChild(el('p', 'rl-pg-pause-h', 'Paused'));
     var pausedWords = el('p', 'rl-pg-pause-words', 'The clocks stopped while you were away from the game.');
     pausedCard.appendChild(pausedWords);
-    pausedCard.appendChild(button('Go on', 'play-go-on', 'rl-btn--primary rl-btn--big', goOn));
+    var goOnBtn = button('Go on', 'play-go-on', 'rl-btn--primary rl-btn--big', goOn);
+    pausedCard.appendChild(goOnBtn);
     pausedBox.appendChild(pausedCard);
+    var undoAsk = el('div', 'rl-pg-pause-card rl-pg-undo-ask');
+    undoAsk.hidden = true;
+    undoAsk.setAttribute('role', 'alertdialog');
+    undoAsk.setAttribute('aria-label', 'Undo in a serious game?');
+    undoAsk.appendChild(el('p', 'rl-pg-pause-h', 'Undo'));
+    undoAsk.appendChild(el('p', 'rl-pg-ask-words', UNDO_ASK));
+    var undoRow = el('div', 'rl-pg-row');
+    var undoNo = button('Cancel', 'play-undo-cancel', 'rl-btn--big', undoCancel);
+    var undoYes = button('OK', 'play-undo-ok', 'rl-btn--primary rl-btn--big', function () { if (!askHeld()) undoOk(); });
+    undoRow.appendChild(undoNo);
+    undoRow.appendChild(undoYes);
+    undoAsk.appendChild(undoRow);
+    pausedBox.appendChild(undoAsk);
     boardBox.appendChild(pausedBox);
     g.appendChild(boardBox);
 
@@ -24861,8 +25041,10 @@ exports.xoroshiro128 = xoroshiro128;
     ask.setAttribute('aria-label', 'Resign this game?');
     ask.appendChild(el('p', 'rl-pg-ask-words', 'Resign this game? The computer wins it.'));
     var askRow = el('div', 'rl-pg-row');
-    askRow.appendChild(button('Resign', 'play-resign-yes', 'rl-pg-danger', resignYes));
-    askRow.appendChild(button('Keep playing', 'play-resign-no', 'rl-btn--primary', resignNo));
+    var askYes = button('Resign', 'play-resign-yes', 'rl-pg-danger', resignYes);
+    var askNo = button('Keep playing', 'play-resign-no', 'rl-btn--primary', resignNo);
+    askRow.appendChild(askYes);
+    askRow.appendChild(askNo);
     ask.appendChild(askRow);
     info.appendChild(ask);
 
@@ -24871,14 +25053,16 @@ exports.xoroshiro128 = xoroshiro128;
     note.setAttribute('role', 'alertdialog');
     var noteWords = el('p', 'rl-pg-note-words');
     note.appendChild(noteWords);
-    note.appendChild(button('OK', 'play-note-ok', 'rl-btn--primary', noteOk));
+    var noteOkBtn = button('OK', 'play-note-ok', 'rl-btn--primary', noteOk);
+    note.appendChild(noteOkBtn);
     info.appendChild(note);
 
     var error = el('div', 'rl-pg-error');
     error.hidden = true;
     var errorWords = el('p', 'rl-pg-error-words');
     error.appendChild(errorWords);
-    error.appendChild(button('Try again', 'play-retry', 'rl-btn--primary', retry));
+    var retryBtn = button('Try again', 'play-retry', 'rl-btn--primary', retry);
+    error.appendChild(retryBtn);
     info.appendChild(error);
 
     var end = el('div', 'rl-pg-end');
@@ -24888,9 +25072,11 @@ exports.xoroshiro128 = xoroshiro128;
     end.appendChild(endNote);
     var endRow = el('div', 'rl-pg-row');
     var reviewBtn = button('Review this game', 'play-review', 'rl-btn--primary', reviewGame);
+    var againBtn = button('Play again (same computer and clock)', 'play-again', '', playAgain);
+    var newBtn = button('New game (pick again)', 'play-new', '', newGame);
     endRow.appendChild(reviewBtn);
-    endRow.appendChild(button('Play again (same computer and clock)', 'play-again', '', playAgain));
-    endRow.appendChild(button('New game (pick again)', 'play-new', '', newGame));
+    endRow.appendChild(againBtn);
+    endRow.appendChild(newBtn);
     end.appendChild(endRow);
     var endWhy = el('div', 'rl-pg-why');
     endWhy.hidden = true;
@@ -24908,17 +25094,31 @@ exports.xoroshiro128 = xoroshiro128;
     info.appendChild(end);
 
     var actions = el('div', 'rl-pg-row rl-pg-actions');
-    var drawBtn = button('Offer a draw', 'play-draw', '', offerDraw);
-    var resignBtn = button('Resign', 'play-resign', '', askResign);
-    var flipBtn = button('Turn the board', 'play-flip', '', function () { if (view && view.game) view.game.board.flip(); });
+    var drawBtn = button('Offer a draw', 'play-draw', '', guarded(offerDraw));
+    var resignBtn = button('Resign', 'play-resign', '', guarded(askResign));
+    var flipBtn = button('Turn the board', 'play-flip', '', guarded(function () { if (view && view.game && !(cur && covered(cur))) view.game.board.flip(); }));
     flipBtn.title = 'Turn the board around (F)';
     actions.appendChild(drawBtn);
     actions.appendChild(resignBtn);
     actions.appendChild(flipBtn);
     info.appendChild(actions);
+    var controls = el('div', 'rl-pg-row rl-pg-actions rl-pg-controls');
+    var undoBtn = button('Undo', 'play-undo', '', guarded(askUndo));
+    undoBtn.title = 'Take back your last move and the computer\'s answer';
+    var pauseBtn = button('Pause', 'play-pause', '', guarded(pauseGame));
+    pauseBtn.title = 'Stop both clocks until you press Go on';
+    controls.appendChild(undoBtn);
+    controls.appendChild(pauseBtn);
+    info.appendChild(controls);
+    var undoLine = el('p', 'rl-pg-undo-words');
+    undoLine.hidden = true;
+    info.appendChild(undoLine);
     var drawWhy = el('p', 'rl-pg-draw-why');
     drawWhy.hidden = true;
     info.appendChild(drawWhy);
+    var practice = el('p', 'rl-pg-practice');
+    practice.hidden = true;
+    info.appendChild(practice);
 
     var movesH = el('h3', 'rl-pg-moves-h', 'Moves');
     info.appendChild(movesH);
@@ -24944,6 +25144,9 @@ exports.xoroshiro128 = xoroshiro128;
     coach.appendChild(mount);
     var wait = el('p', 'rl-pg-coach-wait', 'The coach\'s notes on every move show here.');
     coach.appendChild(wait);
+    var coachCover = el('p', 'rl-pg-coach-cover', COACH_HIDDEN);
+    coachCover.hidden = true;
+    coach.appendChild(coachCover);
     g.appendChild(coach);
 
     var bottom = clockRow('bottom');
@@ -24958,7 +25161,11 @@ exports.xoroshiro128 = xoroshiro128;
       kind: kind, status: status, fell: fell, ask: ask, note: note, noteWords: noteWords, error: error, errorWords: errorWords,
       end: end, endNote: endNote, reviewBtn: reviewBtn, log: log, actions: actions, drawBtn: drawBtn, resignBtn: resignBtn,
       drawWhy: drawWhy, moves: moves, movesH: movesH, endWhy: endWhy, coach: coach, mount: mount, wait: wait,
-      coachBar: coachBar, coachToggle: coachToggle, coachBarWords: coachBarWords };
+      coachBar: coachBar, coachToggle: coachToggle, coachBarWords: coachBarWords,
+      controls: controls, undoBtn: undoBtn, pauseBtn: pauseBtn, undoAsk: undoAsk, practice: practice,
+      waitButtons: [askYes, askNo, undoYes, undoNo, noteOkBtn],
+      info: info, pausedCard: pausedCard, undoLine: undoLine, flipBtn: flipBtn, coachCover: coachCover, undoYes: undoYes, undoNo: undoNo,
+      guard: [drawBtn, resignBtn, flipBtn, undoBtn, pauseBtn] };
   }
 
   function setMode(m) {
@@ -25013,7 +25220,8 @@ exports.xoroshiro128 = xoroshiro128;
     var g = view.game;
     cur = { session: s, offs: [], pending: null, thinking: false, timer: null, waitTimer: null, error: '', errorDetail: '', asking: false,
       confirm: false, note: '', fell: '', coach: null, ownCoach: null, resumed: !!resumed, reviewMissing: false, rng: RL.rng.stream('play-game-' + (++games)),
-      coachOpen: true, movesShown: -1 };
+      coachOpen: true, movesShown: -1,
+      undoAsk: false, undoAskAt: 0, undoWords: '' };
     var c = cur;
     c.offs.push(s.on('end', function () { if (cur === c) onEnd(); }));
     c.offs.push(s.on('resume', function () { if (cur === c) { playWhenDue(); render(); } }));
@@ -25107,7 +25315,9 @@ exports.xoroshiro128 = xoroshiro128;
     try { var bs = view.game.board.state(); on = !!(c.session.playing() && c.session.humanToMove() && bs.castles && bs.castles.length && !bs.locked); } catch (e) { on = false; }
     if (on === !!c.castle) return;
     c.castle = on;
+    var before = places();
     setText(view.game.status, statusText());
+    notePlaces(before);
   }
   function checkWords(fen, human) {
     var g;
@@ -25255,9 +25465,26 @@ exports.xoroshiro128 = xoroshiro128;
   function unlockForHim() {
     if (!cur || !view) return;
     var s = cur.session, b = view.game.board;
-    var hold = cur.confirm || !!cur.note || (s.timed && (s.pausedFor('hidden') || s.pausedFor('away')));
+    var hold = waiting(cur);
     if (coachOwns()) return;
     b.lock(!(s.humanToMove() && !hold));
+  }
+  function pausedShown(s) {
+    return !!s && s.playing() && (s.pausedFor(PAUSE) || (s.timed && (s.pausedFor('hidden') || s.pausedFor('away'))));
+  }
+  function waiting(c) { return !!c && (c.confirm || c.undoAsk || !!c.note || pausedShown(c.session)); }
+  function covered(c) { return !!c && c.session.playing() && (pausedShown(c.session) || !!c.undoAsk); }
+  function undoPlace(c) { return !c || c.session.timed ? 'own' : phoneOn() ? 'row' : 'first'; }
+  function placeUndo(c) {
+    var g = view.game, where = undoPlace(c);
+    if (where === 'first' && g.undoBtn.parentNode !== g.actions) g.actions.appendChild(g.undoBtn);
+    else if (where === 'row' && g.undoBtn.parentNode !== g.bottom.row) g.bottom.row.insertBefore(g.undoBtn, g.bottom.think);
+    else if (where === 'own' && g.undoBtn.parentNode !== g.controls) g.controls.insertBefore(g.undoBtn, g.controls.firstChild);
+    return where;
+  }
+  function placePractice(over) {
+    var g = view.game, ref = over ? g.reviewBtn : g.movesH;
+    if (g.practice.nextSibling !== ref) ref.parentNode.insertBefore(g.practice, ref);
   }
 
   function think() {
@@ -25354,9 +25581,10 @@ exports.xoroshiro128 = xoroshiro128;
     var c = cur;
     if (!c) return false;
     var s = c.session;
-    if (!s.humanToMove() || c.confirm || c.note) return false;
+    if (!s.humanToMove() || waiting(c)) return false;
     var r = s.play(m.uci, 'human');
     if (!r.ok) { render(); return false; }
+    c.undoWords = '';
     syncCoachPause();
     var info = moveInfo(s, r.move);
     emit('play:move', info);
@@ -25380,7 +25608,7 @@ exports.xoroshiro128 = xoroshiro128;
         runner: runner || undefined,
         view: function () {
           var last = s.moves.length ? s.moves[s.moves.length - 1].uci : null;
-          var hold = c.confirm || !!c.note || (s.timed && (s.pausedFor('hidden') || s.pausedFor('away')));
+          var hold = waiting(c);
           return { fen: s.fen(), lastMove: last, movable: s.human === 'b' ? 'black' : 'white', locked: !s.humanToMove() || hold };
         },
         onChange: function (cs) { onCoachChange(c, k, cs); },
@@ -25479,7 +25707,7 @@ exports.xoroshiro128 = xoroshiro128;
 
   function askResign() {
     var c = cur;
-    if (!c || !c.session.playing() || c.confirm) return;
+    if (!c || !c.session.playing() || waiting(c)) return;
     c.confirm = true;
     c.session.pause('confirm');
     if (!coachOwns()) view.game.board.lock(true);
@@ -25487,7 +25715,7 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function resignYes() {
     var c = cur;
-    if (!c) return;
+    if (!c || pausedShown(c.session)) return;
     c.confirm = false;
     c.session.resign();
     c.session.resume('confirm');
@@ -25495,7 +25723,7 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function resignNo() {
     var c = cur;
-    if (!c) return;
+    if (!c || pausedShown(c.session)) return;
     c.confirm = false;
     c.session.resume('confirm');
     unlockForHim();
@@ -25504,7 +25732,7 @@ exports.xoroshiro128 = xoroshiro128;
 
   function offerDraw() {
     var c = cur;
-    if (!c || c.asking || !c.session.canOfferDraw()) return;
+    if (!c || c.asking || waiting(c) || !c.session.canOfferDraw()) return;
     var s = c.session;
     c.asking = true;
     render();
@@ -25522,18 +25750,122 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function noteOk() {
     var c = cur;
-    if (!c) return;
+    if (!c || pausedShown(c.session)) return;
     c.note = '';
     c.session.resume('message');
     unlockForHim();
     render();
   }
 
+  function pauseOn(c) { return !!c && c.session.playing() && c.session.timed && !pausedShown(c.session); }
+  function pauseGame() {
+    var c = cur;
+    if (!pauseOn(c)) return false;
+    var s = c.session;
+    takeBoard();
+    s.pause(PAUSE);
+    if (!coachOwns()) view.game.board.lock(true);
+    s.save();
+    render();
+    boardUp();
+    return true;
+  }
+  function boardUp() {
+    if (!view) return;
+    var before = places();
+    if (phoneOn() && typeof RL.phone.boardInSight === 'function') RL.phone.boardInSight(view.game.top.row);
+    else {
+      var b = view.game.boardBox;
+      try {
+        var vh = typeof window !== 'undefined' ? window.innerHeight : 0, r = vh && b && typeof b.getBoundingClientRect === 'function' ? b.getBoundingClientRect() : null;
+        if (r && r.height > 0 && (r.top < 0 || r.top + r.height / 2 > vh)) b.scrollIntoView({ block: 'nearest' });
+      } catch (e) { }
+    }
+    notePlaces(before);
+  }
+  function undoShown(c) { return !!c && c.session.undoRule() !== 'off'; }
+  function undoOn(c) { return undoShown(c) && c.session.playing() && !waiting(c) && !c.asking && c.session.canTakeBack(); }
+  function askUndo() {
+    var c = cur;
+    if (!undoOn(c)) return { ok: false, why: 'Undo waits' };
+    var s = c.session;
+    if (s.undoMakesPractice()) {
+      takeBoard();
+      c.undoAsk = true;
+      c.undoAskAt = nowMs();
+      s.pause('confirm');
+      if (!coachOwns()) view.game.board.lock(true);
+      render();
+      boardUp();
+      return { ok: true, asked: true };
+    }
+    var t = takeBackNow(c);
+    return { ok: !!t, takeBack: t };
+  }
+  function undoOk() {
+    var c = cur;
+    if (!c || !c.undoAsk || pausedShown(c.session)) return null;
+    c.undoAsk = false;
+    c.undoAskAt = 0;
+    var t = takeBackNow(c);
+    c.session.resume('confirm');
+    unlockForHim();
+    render();
+    return t;
+  }
+  function undoCancel() {
+    var c = cur;
+    if (!c || !c.undoAsk || pausedShown(c.session)) return;
+    c.undoAsk = false;
+    c.undoAskAt = 0;
+    c.session.resume('confirm');
+    unlockForHim();
+    render();
+  }
+  function takeBackNow(c) {
+    var s = c.session, g = view.game;
+    if (!s.canTakeBack()) { render(); return null; }
+    token++;
+    clearTimeout(c.timer); clearTimeout(c.waitTimer);
+    var L = levels();
+    if (c.thinking && L && typeof L.cancel === 'function') { try { L.cancel(); } catch (e) { } }
+    c.thinking = false; c.pending = null; c.nulls = 0; c.error = ''; c.errorDetail = ''; c.fell = '';
+    takeBoard();
+    var hold = coachCanClose(c) && c.coachOpen && !s.pausedFor('coach');
+    if (hold) s.pause('coach');
+    var t = s.takeBack();
+    if (!t) { if (hold) syncCoachPause(); render(); return null; }
+    var last = s.moves.length ? s.moves[s.moves.length - 1].uci : null;
+    g.board.setPosition(s.fen(), { animate: false, sound: false, lastMove: last });
+    c.castle = false;
+    c.undoWords = undoWords(t, s);
+    emit('play:undo', { takeBack: copy(t) });
+    var k = c.ownCoach;
+    if (k && !k.gone) { try { k.cg.start(coachGameOf(s)); } catch (e) { report('the coach', e); } }
+    prepareLevel(s);
+    afterMove();
+    loop();
+    boardUp();
+    return t;
+  }
+  function undoWords(t, s) {
+    var said = [], before = s.fen();
+    (t.moves || []).forEach(function (m) {
+      var w = null;
+      try { w = RL.session.pastWords ? RL.session.pastWords(before, m.uci, s.human) : null; } catch (e) { w = null; }
+      said.push(w || (m.color === s.human ? 'your move' : 'the computer\'s answer'));
+      if (m.fen) before = m.fen;
+    });
+    if (!said.length) return 'Undo took back your last move.';
+    if (said.length === 1) return 'Undo took back your last move: ' + said[0] + '.';
+    return 'Undo took back ' + said.length + ' moves: ' + said.slice(0, -1).join(', ') + ', and ' + said[said.length - 1] + '.';
+  }
+
   function onPageHide() {
     var c = cur;
     if (!c || !c.session.playing() || !c.session.timed) return;
     var s = c.session;
-    try { remember({ clock: { id: s.id, ply: s.moves.length, used: Math.round(s.used()), at: RL.clock.now() } }); } catch (e) { report('the clock', e); }
+    try { remember({ clock: { id: s.id, ply: s.moves.length, used: Math.round(s.used()), at: RL.clock.now(), paused: s.pausedFor(PAUSE) } }); } catch (e) { report('the clock', e); }
     try { s.pause('hidden'); s.save(); } catch (e) { report('pagehide', e); }
   }
   function withClockNote(rec) {
@@ -25541,6 +25873,7 @@ exports.xoroshiro128 = xoroshiro128;
     if (!n || typeof n !== 'object' || !rec || n.id !== rec.id) return rec;
     remember({ clock: null });
     if (!rec.clocks || n.ply !== (Array.isArray(rec.moves) ? rec.moves.length : -1) || !(typeof n.used === 'number' && isFinite(n.used))) return rec;
+    if (n.paused === true && rec.paused !== true) { rec = JSON.parse(JSON.stringify(rec)); rec.paused = true; }
     var used = typeof rec.clocks.used === 'number' && isFinite(rec.clocks.used) ? rec.clocks.used : 0;
     if (n.used <= used) return rec;
     var out = JSON.parse(JSON.stringify(rec)), turn = out.clocks.turn === 'b' ? 'b' : 'w';
@@ -25564,8 +25897,11 @@ exports.xoroshiro128 = xoroshiro128;
   function goOn() {
     var c = cur;
     if (!c) return;
+    var his = c.session.pausedFor(PAUSE);
     c.session.resume('hidden');
     c.session.resume('away');
+    c.session.resume(PAUSE);
+    if (his) c.session.save();
     unlockForHim();
     render();
     loop();
@@ -25578,16 +25914,21 @@ exports.xoroshiro128 = xoroshiro128;
     c.pending = null;
     c.thinking = false;
     c.confirm = false;
+    c.undoAsk = false;
+    c.undoAskAt = 0;
+    c.undoWords = '';
     c.note = '';
     remember({ current: null });
     releaseLevel();
     if (!coachOwns()) view.game.board.lock(true);
     if (view.game.log) view.game.log.reset();
+    var before = places();
     render();
     if (RL.phone && typeof RL.phone.isOn === 'function' && RL.phone.isOn() && typeof RL.phone.boardInSight === 'function') RL.phone.boardInSight(view.game.top.row);
     else {
       try { if (typeof view.game.status.scrollIntoView === 'function') view.game.status.scrollIntoView({ block: 'nearest' }); } catch (e) { }
     }
+    notePlaces(before);
     emit('play:end', { result: copy(s.result), words: endWordsOf(s) });
   }
 
@@ -25627,6 +25968,7 @@ exports.xoroshiro128 = xoroshiro128;
     var s = cur.session, g = view.game;
     var turn = s.playing() ? s.turn() : null;
     var paused = s.playing() && s.isPaused();
+    var boxed = covered(cur);
     [g.top, g.bottom].forEach(function (r) {
       var ms = s.clock(r.side);
       setText(r.time, s.timed ? clockText(ms) : '');
@@ -25636,8 +25978,8 @@ exports.xoroshiro128 = xoroshiro128;
       r.row.classList.toggle('is-running', running && s.running());
       r.row.classList.toggle('is-low', s.timed && ms !== null && ms < tune('play_low_time_ms'));
       r.row.classList.toggle('is-flagged', !!(s.result && s.result.flagged === r.side));
-      show(r.paused, s.timed && paused && running);
-      show(r.think, running && r.side === s.computer && (cur.thinking || !!cur.pending));
+      show(r.paused, s.timed && paused && running && !boxed);
+      show(r.think, running && r.side === s.computer && (cur.thinking || !!cur.pending) && !paused);
     });
   }
 
@@ -25655,16 +25997,19 @@ exports.xoroshiro128 = xoroshiro128;
     if (s.result) return endWordsOf(s);
     if (s.status === 'stopped') return 'This game was stopped.';
     if (c.error) return c.error;
+    if (s.pausedFor(PAUSE)) return PAUSED_STATUS;
     if (s.timed && (s.pausedFor('hidden') || s.pausedFor('away'))) return 'Paused: the clocks are stopped.';
     if (c.asking) return 'You offered a draw. The computer is thinking about it...';
     if (s.humanToMove()) {
       var first = s.moves.some(function (m) { return m.by === 'human'; }) ? '' : firstWords(s);
       var ck = checkWords(s.fen(), s.human);
+      if (c.undoWords && !c.castle) return ck || 'Your move again.';
       if (ck) return (first ? first.replace(/ Your move\.$/, '') + ' ' : '') + ck;
       if (c.castle) return CASTLE_WORDS;
       return first || 'Your move.';
     }
     if (s.pausedFor('coach-board')) return s.level.name + ' waits while the coach uses the board.';
+    if (s.pausedFor('confirm')) return waitsWords(s.level.name);
     var getting = c.thinking ? levelLoading() : null;
     if (getting) return getting;
     return s.level.name + ' is thinking...';
@@ -25678,6 +26023,7 @@ exports.xoroshiro128 = xoroshiro128;
   function render() {
     if (!cur || !view) return;
     var c = cur, s = c.session, g = view.game;
+    var before = places();
     var hidden = { ask: g.ask.hidden, note: g.note.hidden, error: g.error.hidden };
     renderClocks();
     setText(g.status, statusText());
@@ -25695,19 +26041,36 @@ exports.xoroshiro128 = xoroshiro128;
     show(g.endNote, over && c.reviewMissing);
     setText(g.endNote, c.reviewMissing ? 'The review of this game is not ready in this version yet.' : '');
     show(g.actions, !over);
-    var hold = c.confirm || !!c.note || (s.timed && (s.pausedFor('hidden') || s.pausedFor('away')));
+    var paused = pausedShown(s), hold = waiting(c), cover = covered(c);
     g.drawBtn.disabled = over || hold || c.asking || !s.canOfferDraw();
     g.resignBtn.disabled = over || hold;
+    g.flipBtn.disabled = cover;
+    g.waitButtons.forEach(function (b) { b.disabled = paused; });
+    var undoIs = undoShown(c), place = placeUndo(c);
+    show(g.controls, !over && (s.timed || (undoIs && place === 'own')));
+    show(g.undoBtn, undoIs && !over);
+    g.undoBtn.disabled = over || !undoOn(c);
+    show(g.pauseBtn, s.timed);
+    g.pauseBtn.disabled = over || !pauseOn(c);
+    show(g.undoLine, !over && !cover && !!c.undoWords);
+    setText(g.undoLine, c.undoWords || '');
+    placePractice(over);
+    show(g.practice, s.kind === 'serious' && !!s.practice);
+    setText(g.practice, s.practice ? (over ? PRACTICE_OVER : PRACTICE_NOW) : '');
     var wait = s.drawWait();
     show(g.drawWhy, !over && wait > 0);
     setText(g.drawWhy, wait > 0 ? drawWaitWords(wait, s.humanToMove()) : '');
-    var showPause = s.playing() && s.timed && (s.pausedFor('hidden') || s.pausedFor('away'));
-    show(g.pausedBox, showPause);
-    setText(g.pausedWords, s.pausedFor('hidden') ? 'The clocks stopped while this page was hidden.' : 'The clocks stopped while you were away from the game.');
-    var text = s.moves.length ? s.numbered() : 'No moves yet.';
+    show(g.pausedBox, cover);
+    show(g.pausedCard, paused);
+    show(g.undoAsk, !paused && !!c.undoAsk && s.playing());
+    setText(g.pausedWords, s.pausedFor(PAUSE) ? PAUSED_WORDS : s.pausedFor('hidden') ? 'The clocks stopped while this page was hidden.' : 'The clocks stopped while you were away from the game.');
+    g.wrap.classList.toggle('is-covered', cover);
+    show(g.coachCover, cover && s.kind === 'coached');
+    var text = cover ? (paused ? MOVES_HIDDEN : MOVES_HIDDEN_ASK) : s.moves.length ? s.numbered() : 'No moves yet.';
     setText(g.moves, text);
-    g.moves.classList.toggle('is-empty', !s.moves.length);
-    if (c.movesShown !== s.moves.length) { c.movesShown = s.moves.length; g.moves.scrollTop = g.moves.scrollHeight; }
+    g.moves.classList.toggle('is-empty', cover || !s.moves.length);
+    if (cover) c.movesShown = -1;
+    else if (c.movesShown !== s.moves.length) { c.movesShown = s.moves.length; g.moves.scrollTop = g.moves.scrollHeight; }
     var canClose = coachCanClose(c), open = coachVisible(c);
     show(g.coachBar, canClose);
     g.mount.hidden = !open;
@@ -25720,6 +26083,7 @@ exports.xoroshiro128 = xoroshiro128;
         : 'The coach is closed, so your clock is running. Open the coach to read about the last two moves; your clock stops while it is open.');
     }
     renderEndWhy(c);
+    notePlaces(before);
   }
   function drawWaitWords(wait, hisNext) {
     var mine = hisNext ? Math.ceil(wait / 2) : Math.floor(wait / 2), theirs = wait - mine;
@@ -25760,7 +26124,10 @@ exports.xoroshiro128 = xoroshiro128;
       s.tick();
       if (cur === c) renderClocks();
     }
-    if (cur === c && s.playing() && c.thinking && view) setText(view.game.status, statusText());
+    if (cur === c && s.playing() && c.thinking && view) {
+      var said = statusText();
+      if (view.game.status.textContent !== said) { var before = places(); setText(view.game.status, said); notePlaces(before); }
+    }
     if (cur === c && s.playing()) loopTimer = setTimeout(loop, tune('play_tick_ms'));
   }
 
@@ -25828,10 +26195,11 @@ exports.xoroshiro128 = xoroshiro128;
     },
     keydown: function (ev) {
       if (!view || mode !== 'game') return false;
-      var h = cur && coachVisible(cur) ? cur.coach : null;
+      var h = cur && coachVisible(cur) && !covered(cur) ? cur.coach : null;
       if (h && typeof h.keydown === 'function') { try { if (h.keydown(ev)) return true; } catch (e) { report('coach.keydown', e); } }
-      if (ev.key === 'f' || ev.key === 'F') { view.game.board.flip(); return true; }
+      if (ev.key === 'f' || ev.key === 'F') { if (!(cur && covered(cur))) view.game.board.flip(); return true; }
       if (ev.key === 'Escape' && cur && cur.confirm) { resignNo(); return true; }
+      if (ev.key === 'Escape' && cur && cur.undoAsk) { undoCancel(); return true; }
       return false;
     },
     state: function () {
@@ -25846,7 +26214,7 @@ exports.xoroshiro128 = xoroshiro128;
           moves: s.moves.map(function (m) { return m.uci; }), by: s.moves.map(function (m) { return m.by; }), ms: s.moves.map(function (m) { return m.ms; }),
           numbered: s.numbered(), result: copy(s.result), words: s.result ? endWordsOf(s) : '', statusText: g.status.textContent,
           thinking: c.thinking, pending: !!c.pending, error: c.error, errorDetail: c.errorDetail, fell: c.fell,
-          paused: s.pauses(), pauseShown: !g.pausedBox.hidden, running: s.running(),
+          paused: s.pauses(), pauseShown: !g.pausedBox.hidden && !g.pausedCard.hidden, running: s.running(),
           clocks: { w: s.clock('w'), b: s.clock('b') }, clockText: { top: g.top.time.textContent, bottom: g.bottom.time.textContent },
           analysis: s.analysisState(), drawOffers: copy(s.drawOffers), canOfferDraw: s.canOfferDraw(), asking: c.asking, confirm: c.confirm, note: c.note,
           coachShown: !g.coach.hidden, coachAttached: !!c.coach, endShown: !g.end.hidden, reviewMissing: c.reviewMissing, saveError: s.saveError,
@@ -25859,6 +26227,15 @@ exports.xoroshiro128 = xoroshiro128;
           sides: { top: { words: g.top.name.textContent, side: g.top.name.getAttribute('data-side') }, bottom: { words: g.bottom.name.textContent, side: g.bottom.name.getAttribute('data-side') } },
           movesHead: g.movesH.textContent, castleWords: !!c.castle,
           why: g.endWhy.hidden ? null : { box: g.endWhy.getAttribute('data-box'), head: (g.endWhy.firstChild || {}).textContent || '', lines: Array.prototype.slice.call(g.endWhy.childNodes, 1).map(function (n) { return n.textContent; }) },
+          pausedByHim: s.pausedFor(PAUSE), pauseWords: g.pausedBox.hidden || g.pausedCard.hidden ? '' : g.pausedWords.textContent,
+          undo: { on: undoShown(c), can: undoOn(c), rule: s.undoRule(), to: s.undoTo(), asking: !!c.undoAsk, takeBacks: s.takeBacks.length,
+            practice: !!s.practice, practiceWords: g.practice.hidden ? '' : g.practice.textContent, words: c.undoWords || '',
+            line: g.undoLine.hidden ? '' : g.undoLine.textContent },
+          controls: { shown: !g.controls.hidden, place: g.undoBtn.parentNode === g.actions ? 'first' : g.undoBtn.parentNode === g.bottom.row ? 'row' : 'own',
+            undo: { shown: !g.undoBtn.hidden, disabled: !!g.undoBtn.disabled }, pause: { shown: !g.pauseBtn.hidden, disabled: !!g.pauseBtn.disabled },
+            flip: { shown: !g.actions.hidden, disabled: !!g.flipBtn.disabled } },
+          coverShown: !g.pausedBox.hidden, covered: { moves: covered(c), coach: !g.coachCover.hidden },
+          shift: { at: shift.before ? shift.at : null, ignored: shift.ignored },
         };
       }
       return out;
@@ -25867,9 +26244,14 @@ exports.xoroshiro128 = xoroshiro128;
       if (!view) return undefined;
       if (name === 'playSetup') { if (mode !== 'setup' && !(cur && cur.session.playing())) setMode('setup'); applyChoice(args || {}); return copy(choice); }
       if (name === 'playStart') { if (cur && cur.session.playing()) return { ok: false, why: 'a game is on' }; var s = startGame(args || null); return s ? { ok: true, id: s.id } : { ok: false, why: 'no level' }; }
+      if (name === 'playPause') return { ok: pauseGame() === true, paused: !!cur && cur.session.pausedFor(PAUSE) };
+      if (name === 'playGoOn') { if (!cur) return { ok: false }; goOn(); return { ok: true, paused: cur.session.pauses() }; }
+      if (name === 'playUndo') { if (!cur) return { ok: false, why: 'no game' }; var u = askUndo(); return { ok: !!(u && u.ok), asked: !!(u && u.asked), takeBack: u && u.takeBack ? u.takeBack : null, why: u && u.why }; }
+      if (name === 'playUndoOk') { var t = undoOk(); return { ok: !!t, takeBack: t || null }; }
+      if (name === 'playUndoCancel') { if (!cur || !cur.undoAsk) return { ok: false }; undoCancel(); return { ok: true }; }
       if (name === 'playMove') {
         var uci = typeof args === 'string' ? args : args && args.uci;
-        if (!cur || !cur.session.humanToMove() || cur.confirm || cur.note) return { ok: false, why: 'not his move' };
+        if (!cur || !cur.session.humanToMove() || waiting(cur)) return { ok: false, why: 'not his move' };
         var shown = view.game.board.play(uci, { sound: true });
         if (!shown) return { ok: false, why: 'not a legal move' };
         if (onHandMove(shown) !== true) { view.game.board.setPosition(shown.before, { animate: false, sound: false }); return { ok: false, why: 'refused' }; }
@@ -25902,7 +26284,9 @@ exports.xoroshiro128 = xoroshiro128;
     clockText: clockText,
     canStartFrom: true,
     words: { first: firstWords, check: checkWords, drawWait: drawWaitWords, castle: CASTLE_WORDS, movesKey: MOVES_KEY, sides: SIDES.slice(),
-      rows: function (name, human) { return { top: name + ' plays ' + sideName(human === 'b' ? 'w' : 'b'), bottom: 'You play ' + sideName(human) }; } },
+      rows: function (name, human) { return { top: name + ' plays ' + sideName(human === 'b' ? 'w' : 'b'), bottom: 'You play ' + sideName(human) }; },
+      paused: PAUSED_WORDS, pausedStatus: PAUSED_STATUS, undoAsk: UNDO_ASK, practice: PRACTICE_NOW, practiceOver: PRACTICE_OVER, undo: undoWords,
+      movesHidden: MOVES_HIDDEN, movesHiddenAsk: MOVES_HIDDEN_ASK, coachHidden: COACH_HIDDEN, waits: waitsWords, askHoldMs: ASK_HOLD_MS, shiftMs: SHIFT_MS },
   };
 
   RL.screens = RL.screens || {};
@@ -26097,6 +26481,7 @@ exports.xoroshiro128 = xoroshiro128;
     if (!game || game.kind !== 'serious') return 'not-serious';
     var res = game.result;
     if (!res || (res.human !== 'win' && res.human !== 'loss' && res.human !== 'draw')) return 'no-result';
+    if (game.practice === true) return 'practice';
     if (game.fromPosition) return 'from-position';
     if (fin(game.mine) && game.mine < tune('game_rated_moves', 1)) return 'no-move';
     if (levelRating(game) === null) return 'no-level-rating';
@@ -26186,7 +26571,7 @@ exports.xoroshiro128 = xoroshiro128;
   function startWords(kind, s) {
     if (!s || s.set) return '';
     if (kind === 'puzzle') return 'Its target starts after your first week, once you have done ' + s.need + ' rated puzzles (you have done ' + s.have + ').';
-    return 'Its target starts after ' + s.need + ' serious games (you have played ' + s.have + ').';
+    return 'Its target starts after ' + s.need + ' serious games that count (' + s.have + ' so far).';
   }
 
   var fin = function (x) { return typeof x === 'number' && isFinite(x); };
@@ -26800,7 +27185,8 @@ exports.xoroshiro128 = xoroshiro128;
     if (g.coached.played) gp.push('Coached games: ' + resultsText(g.coached) + '.');
     add('games', gp.length ? gp.join(' ') : 'No games this week.');
     var gr = r.gameRating;
-    add('gameRating', gr && (gr.games || gr.change) ? 'Game rating: ' + gr.from + ' to ' + gr.to + ' (' + signed(gr.change) + ').' : 'Game rating: no serious games this week.');
+    add('gameRating', gr && (gr.games || gr.change) ? 'Game rating: ' + gr.from + ' to ' + gr.to + ' (' + signed(gr.change) + ').'
+      : g.serious.played ? 'Game rating: no change. This week\'s serious games did not count toward it.' : 'Game rating: no serious games this week.');
     add('blunders', r.blunders.games ? 'Big mistakes (Blunders) in each serious game: ' + r.blunders.avg + ' (' + plural(r.blunders.games, 'reviewed game') + ').' : 'Big mistakes (Blunders) in each serious game: no serious game reviewed this week.');
     var names = function (rows) { return andList(rows.map(function (x) { return themeName(x[0]); })); };
     add('strongest', r.themes.strongest.length ? 'Your strongest themes: ' + names(r.themes.strongest) + '.' : 'Your strongest themes: not enough rated puzzles yet.');
@@ -26809,7 +27195,7 @@ exports.xoroshiro128 = xoroshiro128;
     var tp = 'Puzzle rating: ' + (t.puzzle.verdict === 'not-set' && t.puzzle.need
       ? 'its starting point comes at the end of your first week, once you have ' + t.puzzle.need + ' rated puzzles (' + t.puzzle.have + ' so far)'
       : verdictText(t.puzzle.verdict) + (fin(t.puzzle.target) ? ' (target ' + t.puzzle.target + ')' : ''));
-    var tg = 'game rating: ' + (t.game.verdict === 'not-set' && t.game.need ? 'its starting point comes after ' + t.game.need + ' serious games (' + t.game.have + ' so far)' : verdictText(t.game.verdict) + (fin(t.game.target) ? ' (target ' + t.game.target + ')' : ''));
+    var tg = 'game rating: ' + (t.game.verdict === 'not-set' && t.game.need ? 'its starting point comes after ' + t.game.need + ' serious games that count (' + t.game.have + ' so far)' : verdictText(t.game.verdict) + (fin(t.game.target) ? ' (target ' + t.game.target + ')' : ''));
     var tb = 'big mistakes: ' + verdictText(t.blunders.verdict) + ' (aim: ' + (RL.progress.figure ? RL.progress.figure(t.blunders.target) : t.blunders.target) + ' or fewer a game)';
     var td = 'practice days: ' + verdictText(t.days.verdict) + ' (' + t.days.counted + ' so far, ' + t.days.target + ' of ' + t.days.days + ' this month)';
     add('targets', 'Month ' + t.month + ' targets. ' + tp + '; ' + tg + '; ' + tb + '; ' + td + '.');
@@ -27480,7 +27866,8 @@ exports.xoroshiro128 = xoroshiro128;
           var mine = Array.isArray(g.moves) ? g.moves.filter(function (m) { return m && m.color === human; }).length : 0;
           if (!entry && D().key(endT) >= start && mine >= tune('game_rated_moves', 1)) {
             var ev = { id: g.id, kind: g.kind, level: g.level, result: g.result, mine: mine, human: human,
-              fromPosition: !!(g.startFen && RL.chessjs && g.startFen !== RL.chessjs.DEFAULT_POSITION), started: g.started, ms: 0 };
+              fromPosition: !!(g.startFen && RL.chessjs && g.startFen !== RL.chessjs.DEFAULT_POSITION), started: g.started, ms: 0,
+              practice: g.practice === true };
             var p = section(data), key = D().key(endT);
             var rated = null;
             if (ev.kind === 'serious') {
@@ -28297,7 +28684,7 @@ exports.xoroshiro128 = xoroshiro128;
     if (!R.points.length) noteText = which === 'puzzle' ? 'Your puzzle rating shows here after your first rated puzzle.' : 'Your game rating shows here after your first serious game.';
     else if (!(R.start && R.start.set)) noteText = which === 'puzzle'
       ? 'The target line starts at the end of your first week, once you have 50 rated puzzles or more (' + (R.start ? R.start.have : 0) + ' so far).'
-      : 'The target line starts after your first 10 serious games (' + (R.start ? R.start.have : 0) + ' so far); the targets begin in month 2.';
+      : 'The target line starts after your first 10 serious games that count (' + (R.start ? R.start.have : 0) + ' so far); the targets begin in month 2.';
     setText(c.note, noteText);
     show(c.note, !!noteText);
     var rows = [], seen = {};
@@ -28490,7 +28877,7 @@ exports.xoroshiro128 = xoroshiro128;
 (function (RL) {
   'use strict';
 
-  var VERSION = '1.1.2';
+  var VERSION = '1.1.3';
   var MINUTES = [30, 45];
   var LICENCES = [
     { href: 'NOTICES.txt', words: 'NOTICES.txt', about: 'the parts of the game that other people made, and the rules for using them' },
@@ -29839,7 +30226,8 @@ exports.xoroshiro128 = xoroshiro128;
     var c = new RL.Chess(start);
     var g = { id: rec.id || null, start: c.fen(), you: rec.human === 'b' ? 'b' : 'w', kind: rec.kind || null, level: rec.level || null,
       control: rec.control || null, result: rec.result || null, status: rec.status || null, started: rec.started, ended: rec.ended,
-      moves: [], fens: [c.fen()], drawOffers: rec.drawOffers || [], marks: rec.marks || null, review: rec.review || null };
+      moves: [], fens: [c.fen()], drawOffers: rec.drawOffers || [], marks: rec.marks || null, review: rec.review || null,
+      takeBacks: takeBacksOf(rec, rec.human === 'b' ? 'b' : 'w'), practice: rec.practice === true };
     (rec.moves || []).forEach(function (m, i) {
       var uci = typeof m === 'string' ? m : m && m.uci;
       var before = c.fen();
@@ -29852,6 +30240,30 @@ exports.xoroshiro128 = xoroshiro128;
       g.fens.push(c.fen());
     });
     return g;
+  }
+  function takeBacksOf(rec, you) {
+    var list = rec && Array.isArray(rec.takeBacks) ? rec.takeBacks : [];
+    return list.filter(function (t) { return t && typeof t === 'object' && isNum(t.ply); }).map(function (t) {
+      var before = typeof t.fen === 'string' ? t.fen : null, number = null;
+      try { number = before ? RL.notation.moveNumber(before).number : null; } catch (e) { number = null; }
+      var moves = (Array.isArray(t.moves) ? t.moves : []).filter(function (m) { return m && m.uci; }).map(function (m) {
+        var label = String(m.san || m.uci), words = null;
+        if (before) {
+          try { label = RL.notation.label(before, m.san); } catch (e) { label = String(m.san || m.uci); }
+          try { words = RL.session && typeof RL.session.pastWords === 'function' ? RL.session.pastWords(before, m.uci, you) : null; } catch (e2) { words = null; }
+        }
+        before = typeof m.fen === 'string' ? m.fen : null;
+        return { ply: m.ply, uci: m.uci, label: label, color: m.color, by: m.by === 'human' || (!m.by && m.color === you) ? 'you' : 'computer', words: words };
+      });
+      return { n: t.n, at: isNum(t.at) ? t.at : null, ply: t.ply, before: { number: number, side: you }, moves: moves,
+        clocks: t.clocks ? copy(t.clocks) : null, back: t.back ? copy(t.back) : null, practice: t.practice === true };
+    });
+  }
+  function onLine(g, e) {
+    if (!e || !isNum(e.ply)) return true;
+    if (e.ply < 0 || e.ply > g.moves.length) return false;
+    var fen = e.ex && typeof e.ex.fen === 'string' ? e.ex.fen : null;
+    return !fen || posKey(fen) === posKey(g.fens[e.ply]);
   }
   function stateAt(g, ply) { return { fen: g.start, moves: g.moves.slice(0, ply).map(function (m) { return m.uci; }) }; }
   function controlWords(ctl) {
@@ -30286,7 +30698,8 @@ exports.xoroshiro128 = xoroshiro128;
     data.game = { id: g.id, kind: g.kind, level: g.level ? levelNow(g.level) : null, control: g.control ? copy(g.control) : null, controlWords: controlWords(g.control),
       you: g.you, result: g.result ? copy(g.result) : null, resultWords: resultWords(g), status: g.status, started: g.started, ended: g.ended,
       startedPT: isNum(g.started) ? ptText(g.started) : null, endedPT: isNum(g.ended) ? ptText(g.ended) : null, start: g.start, plies: g.moves.length,
-      drawOffers: copy(g.drawOffers || []), broken: g.broken || null, recordMarks: g.marks ? copy(g.marks) : null, recordReview: g.review ? copy(g.review) : null };
+      drawOffers: copy(g.drawOffers || []), broken: g.broken || null, recordMarks: g.marks ? copy(g.marks) : null, recordReview: g.review ? copy(g.review) : null,
+      takeBacks: copy(g.takeBacks || []), practice: !!g.practice };
     try { data.pgn = pgn(g); } catch (e) { data.pgn = '(the PGN could not be made: ' + errText(e) + ')'; }
     if (isMove) { try { data.pgnUpTo = pgn(Object.assign({}, g, { moves: g.moves.slice(0, Math.max(0, o.ply)), result: null })); } catch (e) { data.pgnUpTo = null; } }
     var review = o.review || null;
@@ -30302,7 +30715,7 @@ exports.xoroshiro128 = xoroshiro128;
     var entries = [];
     var wantReview = {};
     return Promise.resolve(g.id ? entriesOf(g.id, store) : []).then(function (list) {
-      entries = list || [];
+      entries = (list || []).filter(function (e) { return onLine(g, e); });
       if (review) {
         var wantLook = function (p, basis, free) {
           if (!isNum(p) || !basis || want[p] === undefined) return;
@@ -30621,8 +31034,33 @@ exports.xoroshiro128 = xoroshiro128;
     var kind = gm.kind === 'serious' ? 'a serious game (no help until the review)' : gm.kind === 'coached' ? 'a coached game (the coach on every move)' : 'a game (' + gm.kind + ')';
     var clock = String(gm.controlWords || 'no clock');
     clock = clock.charAt(0).toLowerCase() + clock.slice(1);
-    return ['The game: ' + kind + ' against ' + (lv.name || 'the computer') + (isNum(lv.rating) ? ', rated ' + lv.rating : '') + '; ' + clock + '; you played ' +
+    var out = ['The game: ' + kind + ' against ' + (lv.name || 'the computer') + (isNum(lv.rating) ? ', rated ' + lv.rating : '') + '; ' + clock + '; you played ' +
       sideName(gm.you) + '.', 'Result: ' + gm.resultWords + (gm.startedPT ? ' Played ' + gm.startedPT + (gm.endedPT ? ' to ' + gm.endedPT : '') + '.' : '')];
+    var u = undoBrief(gm);
+    if (u) out.push(u);
+    return out;
+  }
+  function undoBrief(gm) {
+    var list = (gm && gm.takeBacks) || [];
+    if (!list.length) return '';
+    var mine = 0, theirs = 0;
+    list.forEach(function (t) { (t.moves || []).forEach(function (m) { if (m.by === 'you') mine++; else theirs++; }); });
+    return 'Undo: you used it ' + (list.length === 1 ? 'once' : list.length + ' times') + ' in this game. It took back ' + mine + ' of your moves' +
+      (theirs ? ' and ' + theirs + ' of the computer\'s answers' : '') + '. The moves below are the game as you finally played it' +
+      (gm.practice ? '. Undo made this serious game a practice game: it did not count toward your game rating.' : '.');
+  }
+  function undoLines(gm) {
+    var list = (gm && gm.takeBacks) || [];
+    if (!list.length) return [];
+    var out = ['  Undo: ' + list.length + (list.length === 1 ? ' take-back' : ' take-backs') + ' (the moves you took back are not among the moves of this log; the game as you finally played it is)'];
+    list.forEach(function (t) {
+      var where = 'back to just before your move ' + (t.before && isNum(t.before.number) ? t.before.number : '?') + ' (after ply ' + t.ply + ')';
+      var moves = t.moves.map(function (m) { return m.label + ' (' + (m.by === 'you' ? 'you' : 'the computer') + (m.words ? ': ' + m.words : '') + ')'; }).join(', ');
+      var clocks = t.clocks && t.back ? '; the clocks stood at ' + clockText(t.clocks[gm.you]) + ' (you) and ' + clockText(t.clocks[gm.you === 'b' ? 'w' : 'b']) + ' (the computer), and went back to ' +
+        clockText(t.back[gm.you]) + ' and ' + clockText(t.back[gm.you === 'b' ? 'w' : 'b']) : '';
+      out.push('    ' + t.n + '. ' + (isNum(t.at) ? hhmm(t.at) + ': ' : '') + where + ': ' + (moves || 'no move') + clocks + (t.practice ? '; this one made it a practice game' : '') + '.');
+    });
+    return out;
   }
   function hhmm(ms) { var p = pacific(ms); return p ? p.time + ' ' + p.zone : null; }
   function seenTitle(d, view, data, noTime) {
@@ -30991,6 +31429,8 @@ exports.xoroshiro128 = xoroshiro128;
     out.push('  Played: ' + (gm.startedPT || '?') + ' to ' + (gm.endedPT || '?') + ' (Pacific time)');
     out.push('  Moves: ' + gm.plies + ' (White\'s and Black\'s together), from ' + (posKey(gm.start) === posKey('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1') ? 'the usual start' : 'the position ' + gm.start));
     if (gm.drawOffers && gm.drawOffers.length) out.push('  Draw offers: ' + gm.drawOffers.map(function (d) { return 'after ply ' + d.ply + (d.accepted ? ' (accepted)' : ' (declined)'); }).join(', '));
+    out = out.concat(undoLines(gm));
+    if (gm.practice) out.push('  Practice game: yes (you used Undo in this serious game, so it did not count toward your game rating)');
     if (gm.broken) out.push('  Problem: ' + gm.broken);
     return out;
   }
@@ -34148,6 +34588,9 @@ exports.xoroshiro128 = xoroshiro128;
     head.appendChild(sub);
     var result = el('p', 'rl-rv-result');
     head.appendChild(result);
+    var undo = el('p', 'rl-rv-sub rl-rv-undo');
+    undo.hidden = true;
+    head.appendChild(undo);
     var countsRow = el('div', 'rl-rv-countsrow');
     var counts = el('p', 'rl-rv-counts');
     countsRow.appendChild(counts);
@@ -34312,7 +34755,7 @@ exports.xoroshiro128 = xoroshiro128;
     v.rv = rv;
     v.boardBox = boardBox;
     v.board = board;
-    v.head = { title: title, sub: sub, result: result, counts: counts, progress: progress, progressWords: progressWords, bar: bar, retryAll: retryAll };
+    v.head = { title: title, sub: sub, result: result, undo: undo, counts: counts, progress: progress, progressWords: progressWords, bar: bar, retryAll: retryAll };
     v.graph = { box: graph, svg: svg, read: gread, width: 0, drawn: 0, hover: null };
     v.keys = { box: keys, row: keysRow, none: keysNone, sig: '' };
     v.moves = moves;
@@ -34530,6 +34973,9 @@ exports.xoroshiro128 = xoroshiro128;
     setText(h.sub, [g.kind === 'serious' ? 'Serious game' : g.kind === 'coached' ? 'Coached game' : 'Game', ctl, plural(n, 'move', 'moves'), gameDate(c.rec.ended || c.rec.started)].filter(Boolean).join(' · '));
     var words = g.result && RL.session && typeof RL.session.endWords === 'function' ? RL.session.endWords(g.result, g.you, lastMoveOf(g)) : (g.result ? 'The game is over.' : 'This game was not finished.');
     setText(h.result, words);
+    var uw = undoLine(c.rec);
+    setText(h.undo, uw);
+    show(h.undo, !!uw);
     var you = s.summary.you;
     var soFar = !s.failed && s.status !== 'done';
     var sig = JSON.stringify(you) + '|' + soFar;
@@ -34561,6 +35007,15 @@ exports.xoroshiro128 = xoroshiro128;
   }
   function safeLabel(ctl) {
     try { return RL.session.controlOf(ctl).label; } catch (e) { return ''; }
+  }
+  function undoLine(rec) {
+    var list = rec && Array.isArray(rec.takeBacks) ? rec.takeBacks.filter(function (t) { return t && typeof t === 'object'; }) : [];
+    if (!list.length) return '';
+    var you = rec.human === 'b' ? 'b' : 'w', mine = 0, theirs = 0;
+    list.forEach(function (t) { (Array.isArray(t.moves) ? t.moves : []).forEach(function (m) { if (m && m.color === you) mine++; else if (m) theirs++; }); });
+    return 'You used Undo ' + (list.length === 1 ? 'once' : list.length + ' times') + ' in this game. It took back ' + mine + ' of your moves' +
+      (theirs ? ' and ' + theirs + ' of the computer\'s answers' : '') + '. This review shows the moves as you finally played them.' +
+      (rec.practice === true ? ' Undo made this serious game a practice game, so it did not count toward your game rating.' : '');
   }
 
   function buildMoves() {
@@ -35286,6 +35741,7 @@ exports.xoroshiro128 = xoroshiro128;
           tag: { words: view.nav.sideTag.textContent, side: view.nav.sideTag.getAttribute('data-side') } },
         movesHead: view.movesH.textContent, movesKey: view.movesKey.textContent,
         chips: Array.prototype.map.call(view.keys.row.querySelectorAll('.rl-rv-key'), function (b) { return b.textContent; }),
+        undoText: view.head.undo.hidden ? '' : view.head.undo.textContent,
       };
       return out;
     },
@@ -35339,7 +35795,8 @@ exports.xoroshiro128 = xoroshiro128;
     review: function () { return cur ? cur.review : null; },
     open: function (id) { return open(id); },
     words: { progress: progressText, keys: keysText, retry: retryText, timeLeft: timeLeft, noMark: noMarkText, count: countWords, keyLetter: keyLetter,
-      title: titleWords, markPhrase: markPhrase, reasonAfter: reasonAfter, movesKey: MOVES_KEY },
+      title: titleWords, markPhrase: markPhrase, reasonAfter: reasonAfter, movesKey: MOVES_KEY,
+      undo: undoLine },
     entry: entryOf,
     retryParts: { hideAnswer: hideAnswer, reasoned: reasoned, namesAnswer: namesAnswer, reasonOf: reasonOf },
   };
@@ -35408,6 +35865,9 @@ exports.xoroshiro128 = xoroshiro128;
       { id: 'A12', words: 'Offer a draw asks to end the game with nobody winning. Resign gives up, so the computer wins: it asks first. Turn the board turns it around. After the game: Review this game, Play again or New game.',
         board: { fen: START }, picture: 'game-buttons', point: { el: 'picture' }, teaches: ['draw', 'draws'],
         claims: [{ kind: 'game', says: 'play:buttons' }] },
+      { id: 'A12b', words: 'With a clock, Pause stops both clocks until you press Go on. Undo takes back your last move and the computer\'s answer. Undo makes a serious game a practice game.',
+        board: { fen: START }, picture: 'game-buttons', point: { el: 'picture' },
+        claims: [{ kind: 'game', says: 'play:pause-undo' }] },
     ] },
 
     { id: 'B', title: 'Reading a game: squares and moves', minutes: 4, steps: [
@@ -35605,14 +36065,14 @@ exports.xoroshiro128 = xoroshiro128;
   ];
   var EVERYDAY = ('above add again ahead all also always another answer answered around arrow arrows as asks attach badly because ' +
     'before begin behind below beside between bigger blue both bottom browser build button buttons by change changed ' +
-    'choose clear clock close closed come comes computer copy corners costs count counts dark day days details done ' +
+    'choose clear clock clocks close closed come comes computer copy corners costs count counts dark day days details done ' +
     'dot dots down drag during each end explains explanation far fifth file fill find finish going green grey happen ' +
     'harder help her hidden if into jumps just last later left lesson lessons letter letters level like list lists ' +
     'log long look looking looks made make makes many mark may means message might mind minutes miss missed month ' +
     'more most moved name names nearly need new nobody none number numbered off once ones opens order other over own ' +
     'part parts paste people pick picture plan played player plays points practice practised press put puts puzzle ' +
     'puzzles question questions rated reach reached reaches read real reason red review ring run runs said same save ' +
-    'saw say says screen seconds see send should show shows side sides sign signs skip small so solve solved stands ' +
+    'saw say says screen seconds see send serious should show shows side sides sign signs skip small so solve solved stands ' +
     'start started starts stays step streak stronger stuck sunday their them these they thing things time timed too ' +
     'top toward track tried tries try turn turns under unless until up used using wait waits week well when where ' +
     'whether while who whole won words would written wrong yellow').split(' ');
@@ -35945,10 +36405,11 @@ exports.xoroshiro128 = xoroshiro128;
       return cap(f, '10 min + 5 s: 10 minutes each, and 5 more seconds after each move.');
     },
     'game-buttons': function () {
-      var f = fig('game-buttons', 'The game\'s buttons: Offer a draw, Resign and Turn the board; at the end Review this game, Play again and New game');
+      var f = fig('game-buttons', 'The game\'s buttons: Offer a draw, Resign and Turn the board, then Undo and Pause; at the end Review this game, Play again and New game');
       var r1 = row(); ['Offer a draw', 'Resign', 'Turn the board'].forEach(function (w) { r1.appendChild(fake(w)); });
+      var r1b = row(); ['Undo', 'Pause'].forEach(function (w) { r1b.appendChild(fake(w)); });
       var r2 = row(); r2.appendChild(fake('Review this game', 'is-primary')); r2.appendChild(fake('Play again (same computer and clock)')); r2.appendChild(fake('New game (pick again)'));
-      f.appendChild(el('p', 'rl-tut-pic-label', 'During the game')); f.appendChild(r1);
+      f.appendChild(el('p', 'rl-tut-pic-label', 'During the game')); f.appendChild(r1); f.appendChild(r1b);
       f.appendChild(el('p', 'rl-tut-pic-label', 'At the end')); f.appendChild(r2);
       return f;
     },
@@ -37700,7 +38161,7 @@ exports.xoroshiro128 = xoroshiro128;
 ;
 (function (RL) {
   'use strict';
-  var BUILD = '1.1.2-d8a18d6449d529f3';
+  var BUILD = '1.1.3-4cf94d0c3dcce3b7';
   var MSG_SKIP_WAITING = 'rooklift-skip-waiting';
   var CHECK_GAP_MS = 5000;
   var UPDATE_WORDS = 'A new version of Rook Lift is ready. Your progress stays.';

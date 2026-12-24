@@ -30,9 +30,29 @@ No account, no ads and no tracking: the game sends nothing anywhere. After the f
 computer opponents and the coach included. When a new version is out, the game shows **A new version of Rook Lift is
 ready. Your progress stays.** with an **Update now** button and a **Later** button; your progress stays either way.
 
-## Release notes for 1.1.2
+## Release notes for 1.1.3
 
 New in this version:
+
+- **The bishop and the pawn look different.** Both are drawn again, in the same black and white style as the other
+  pieces. The bishop is now taller, with a pointed top that has a deep cut in one side and a small ball on its point.
+  The pawn is now short and plain: a round head with no collar, on a narrower base. It is the smallest piece on the
+  board. The king, the queen, the rook and the knight are drawn as before.
+- **Pause.** In a game with a clock, **Pause** stops both clocks, yours and the computer's, and the computer waits. A
+  box covers the board and the moves are hidden, so you cannot study the position while the clocks are stopped. Offer
+  a draw, Resign, Undo and Turn the board wait too. Press **Go on** when you are ready. If you close Rook Lift while
+  the game is paused, it is still paused when you come back to it, after an update too.
+- **Undo.** In a game against the computer, **Undo** takes back your last move and the computer's answer. Press it
+  again to take back more, as far back as your first move. The clocks go back to the times they had at that point,
+  and in a coached game the coach explains the position you are back at. The review shows the game as you finally
+  played it and says how many moves Undo took back, and the move log lists each take-back. A new step in lesson A,
+  right after the step on the game's buttons, says what Pause and Undo do.
+- **Undo in a serious game makes it a practice game.** Before your first take-back in a serious game, the game asks:
+  "Undo makes this a practice game: it will not count toward your game rating." Press **OK** to take the move back,
+  or **Cancel** to go on with the game as it is. A practice game still has its review, and your daily plan still
+  marks its game as done, but the game does not count toward your game rating.
+
+New in 1.1.2 (here too if you never had 1.1.2):
 
 - **Clear words everywhere.** Every sentence of the coach, the tutorial and the screens was read again and, where it
   was unclear, written again so that it says who does what, and where. Lesson D's "Each one is put back." now says
@@ -75,8 +95,8 @@ New in 1.1.1 (here too if you never had 1.1.1):
   What Black can do, A better move, and so on). Press the heading of a part with arrows to see only its arrows; press
   it again to see them all. **See it on the board**, in the part that names a line of moves, plays it one move at a
   time.
-- **A better move comes with its reason** ("After that move, Black cannot take anything for free."; since this
-  version always, as above). Where the coach names no one better move, part 4 says what not to give away ("Better: a
+- **A better move comes with its reason** ("After that move, Black cannot take anything for free."; since 1.1.2
+  always, as above). Where the coach names no one better move, part 4 says what not to give away ("Better: a
   move that does not give Black your queen for free."), or is left out.
 - **The move log reads the same:** each move's four questions word for word as you saw them, then the parts of More;
   the engine details for checking come last.
@@ -112,12 +132,12 @@ New in 1.1.0 (here too if you never had 1.1.0):
 - **The review's key moments are lettered** A, B, C, on their buttons and on the graph, so a number beside the coach
   always means one of its parts.
 
-**Your progress carries over,** from 1.0.0, 1.1.0 and 1.1.1. The first time this version starts, it keeps your
-ratings, your daily plan and streak, your games and their reviews, your settings and your lessons, with nothing lost
-(from 1.0.0, a copy of the old save stays on the device too, and Today shows the Tutorial card in place of the offer).
-If you had begun lesson A or lesson C and not finished it, it starts again from its first step, as each has a new
-step. A save code from 1.0.0, 1.1.0 or 1.1.1 imports into this version, but a 1.0.0 page cannot read a save code from
-this version: update every device before you move a save code.
+**Your progress carries over,** from 1.0.0, 1.1.0, 1.1.1 and 1.1.2. The first time this version starts, it keeps
+your ratings, your daily plan and streak, your games and their reviews, your settings and your lessons, with nothing
+lost (from 1.0.0, a copy of the old save stays on the device too, and Today shows the Tutorial card in place of the
+offer). If you had begun lesson A or lesson C and not finished it, it starts again from its first step (each got a new
+step in 1.1.2, and lesson A one more in 1.1.3). A save code from 1.0.0, 1.1.0, 1.1.1 or 1.1.2 imports into this
+version, but a 1.0.0 page cannot read a save code from this version: update every device before you move a save code.
 
 Still in the game from 1.0.0:
 
@@ -157,7 +177,7 @@ This version has the same explanations and shows them in the coach's numbered pa
 ## These files
 
 The finished game: 23 files in one folder, no sub-folders. A new version replaces all of them at once.
-Version 1.1.2 (build 1.1.2-d8a18d6449d529f3).
+Version 1.1.3 (build 1.1.3-4cf94d0c3dcce3b7).
 
 - `index.html`, `game.js`, `game.css`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: Rook Lift itself: its page, its code, its look, its offline copy and its icons. All rights reserved (`LICENSE.txt`). Inside `game.js` is chess.js, the rules of chess, under the BSD 2-Clause License (`NOTICES.txt`).
 - `puzzles.js`: the puzzles: public domain (CC0 1.0).
